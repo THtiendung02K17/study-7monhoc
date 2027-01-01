@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>StudyHub 11 – Học Tập 7 Môn</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            brand: '#0f3d5e',
+          }
+        }
+      }
+    };
+  </script>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body class="bg-slate-100 text-slate-900 dark:bg-slate-950 dark:text-slate-100 min-h-screen flex flex-col transition-colors duration-200">
+
+  <div class="flex flex-1 min-h-screen">
+    <!-- Desktop Sidebar -->
+    <aside class="hidden lg:flex lg:flex-col lg:w-64 lg:shrink-0 bg-white dark:bg-slate-900 border-r border-slate-200 dark:border-slate-800 sticky top-0 h-screen">
+      <div class="p-4 border-b border-slate-200 dark:border-slate-800 flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-[#0f3d5e] to-teal-500 text-white font-extrabold flex items-center justify-center text-lg shadow-sm shrink-0">7</div>
+        <div class="min-w-0">
+          <div class="font-extrabold text-sm text-[#0f3d5e] dark:text-teal-300 truncate">StudyHub 7 Môn</div>
+          <div class="text-[11px] text-slate-500 dark:text-slate-400 truncate">Không gian ôn tập đa môn</div>
+        </div>
+      </div>
+
+      <div class="p-3">
+        <div class="relative">
+          <input id="search-desktop" type="search" placeholder="Tìm nhanh môn / bài / thẻ..."
+            class="w-full pl-8 pr-3 py-2 text-xs rounded-xl bg-slate-100 dark:bg-slate-800 border border-transparent focus:border-teal-500 focus:bg-white dark:focus:bg-slate-900 focus:outline-none transition">
+          <span class="absolute left-2.5 top-1/2 -translate-y-1/2 text-xs text-slate-400">🔍</span>
+        </div>
+      </div>
+
+      <nav class="flex-1 overflow-y-auto px-3 pb-4 space-y-1">
+        <button type="button" data-nav="home" class="sidebar-link w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-sm font-semibold transition">
+          <span class="text-base">🏠</span>
+          <span>Tổng quan</span>
+        </button>
+        <div class="pt-3 pb-1 px-3 text-[11px] font-bold uppercase tracking-wider text-slate-400 dark:text-slate-500">
+          7 môn học
+        </div>
+        <div id="sidebar-subjects" class="space-y-1"></div>
+      </nav>
+
+      <div class="p-3 border-t border-slate-200 dark:border-slate-800 flex items-center justify-between gap-2">
+        <button id="btn-theme-desktop" type="button" class="flex-1 text-xs font-semibold px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 transition">
+          🌙 Giao diện tối
+        </button>
+        <button id="btn-export-data" type="button" title="Sao lưu dữ liệu học tập" class="text-xs font-semibold px-2.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 transition">
+          💾
+        </button>
+      </div>
+    </aside>
+
+    <!-- Main Column -->
+    <div class="flex-1 flex flex-col min-w-0">
+      <!-- Top Bar (Compact on Mobile) -->
+      <header class="bg-white/95 dark:bg-slate-900/95 backdrop-blur border-b border-slate-200 dark:border-slate-800 sticky top-0 z-30 no-print">
+        <div class="max-w-6xl mx-auto px-3 sm:px-6 py-2.5 flex items-center justify-between gap-3">
+          <div class="flex items-center gap-2.5 min-w-0">
+            <button id="btn-mobile-menu" type="button" class="lg:hidden w-9 h-9 rounded-xl bg-slate-100 dark:bg-slate-800 flex items-center justify-center text-base shrink-0" aria-label="Mở menu môn học">
+              ☰
+            </button>
+            <div class="min-w-0">
+              <h1 id="topbar-title" class="text-sm sm:text-lg font-extrabold text-[#0f3d5e] dark:text-white truncate leading-tight">Tổng quan 7 môn học</h1>
+              <p id="topbar-subtitle" class="text-[11px] sm:text-xs text-slate-500 dark:text-slate-400 truncate">Sẵn sàng nhận nội dung cho từng tab</p>
+            </div>
+          </div>
+
+          <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+            <div id="header-quiz-controls" class="hidden items-center gap-1.5">
+              <div class="flex items-center gap-1 bg-slate-100 dark:bg-slate-800 rounded-lg px-2 py-1 text-xs font-mono font-bold">
+                <span>⏱</span>
+                <span id="timer-display" class="text-teal-700 dark:text-teal-300">45:00</span>
+                <button id="btn-timer-toggle" type="button" class="ml-1 px-1.5 py-0.5 rounded bg-slate-200 dark:bg-slate-700 font-sans font-semibold text-[11px]">Bật</button>
+              </div>
+            </div>
+            <button id="btn-theme-mobile" type="button" class="lg:hidden w-9 h-9 rounded-xl bg-slate-100 dark:bg-slate-800 flex items-center justify-center text-sm" aria-label="Đổi giao diện sáng/tối">
+              🌙
+            </button>
+          </div>
+        </div>
+
+        <!-- Mobile Horizontal Subject Switcher -->
+        <div class="lg:hidden border-t border-slate-100 dark:border-slate-800/80">
+          <div id="mobile-subject-strip" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar px-3 py-2"></div>
+        </div>
+      </header>
+
+      <!-- Mobile Drawer Menu -->
+      <div id="mobile-drawer" class="fixed inset-0 z-50 hidden lg:hidden">
+        <div id="mobile-drawer-backdrop" class="absolute inset-0 bg-slate-950/50 backdrop-blur-[1px]"></div>
+        <div class="relative w-72 max-w-[82vw] h-full bg-white dark:bg-slate-900 shadow-2xl flex flex-col">
+          <div class="p-4 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between">
+            <div class="flex items-center gap-2.5">
+              <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-[#0f3d5e] to-teal-500 text-white font-extrabold flex items-center justify-center">7</div>
+              <div class="font-extrabold text-sm text-[#0f3d5e] dark:text-teal-300">StudyHub 7 Môn</div>
+            </div>
+            <button id="btn-close-drawer" type="button" class="w-8 h-8 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">✕</button>
+          </div>
+          <div class="p-3">
+            <input id="search-mobile" type="search" placeholder="🔍 Tìm nhanh môn / bài / thẻ..."
+              class="w-full px-3 py-2 text-sm rounded-xl bg-slate-100 dark:bg-slate-800 focus:outline-none focus:ring-2 focus:ring-teal-500">
+          </div>
+          <nav class="flex-1 overflow-y-auto px-3 pb-4 space-y-1">
+            <button type="button" data-nav="home" class="drawer-link w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-sm font-semibold">
+              <span>🏠</span><span>Tổng quan</span>
+            </button>
+            <div class="pt-3 pb-1 px-3 text-[11px] font-bold uppercase tracking-wider text-slate-400">7 môn học</div>
+            <div id="drawer-subjects" class="space-y-1"></div>
+          </nav>
+          <div class="p-3 border-t border-slate-200 dark:border-slate-800">
+            <button id="btn-export-mobile" type="button" class="w-full text-xs font-semibold px-3 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800">
+              💾 Sao lưu tiến độ &amp; ghi chú
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Main Workspace Area -->
+      <main id="main-content" class="flex-1 max-w-6xl w-full mx-auto px-3 sm:px-6 py-4 sm:py-6 pb-20 lg:pb-8">
+        <!-- Rendered dynamically by app.js -->
+      </main>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div id="toast" class="fixed bottom-16 lg:bottom-5 right-4 left-4 sm:left-auto z-50 hidden max-w-sm bg-slate-900 text-white text-sm px-4 py-3 rounded-xl shadow-xl border border-slate-700"></div>
+
+  <!-- Mobile Bottom Quick Nav -->
+  <nav id="mobile-bottom-nav" class="lg:hidden fixed bottom-0 inset-x-0 z-30 bg-white/95 dark:bg-slate-900/95 backdrop-blur border-t border-slate-200 dark:border-slate-800 flex items-center justify-around py-1.5 px-2 pb-[max(0.375rem,env(safe-area-inset-bottom))] no-print">
+    <button type="button" data-bottom="home" class="flex flex-col items-center gap-0.5 text-[11px] font-semibold px-3 py-1 rounded-xl">
+      <span class="text-base leading-none">🏠</span>
+      <span>Trang chủ</span>
+    </button>
+    <button type="button" data-bottom="quiz" class="flex flex-col items-center gap-0.5 text-[11px] font-semibold px-3 py-1 rounded-xl">
+      <span class="text-base leading-none">📝</span>
+      <span>Luyện đề</span>
+    </button>
+    <button type="button" data-bottom="flashcard" class="flex flex-col items-center gap-0.5 text-[11px] font-semibold px-3 py-1 rounded-xl">
+      <span class="text-base leading-none">🗂</span>
+      <span>Flashcard</span>
+    </button>
+    <button type="button" data-bottom="summary" class="flex flex-col items-center gap-0.5 text-[11px] font-semibold px-3 py-1 rounded-xl">
+      <span class="text-base leading-none">🧠</span>
+      <span>Tóm tắt</span>
+    </button>
+    <button type="button" data-bottom="notes" class="flex flex-col items-center gap-0.5 text-[11px] font-semibold px-3 py-1 rounded-xl">
+      <span class="text-base leading-none">📒</span>
+      <span>Ghi chú</span>
+    </button>
+  </nav>
+
+  <!-- Registry & 7 modular subject files (easy to update one by one!) -->
+  <script src="data-registry.js"></script>
+  <script src="apps/tin-hoc-11/data-exams.js"></script>
+  <script src="apps/tin-hoc-11/data-study.js"></script>
+  <script src="subjects/tin.js"></script>
+  <script src="subjects/toan.js"></script>
+  <script src="subjects/vatly.js"></script>
+  <script src="subjects/lichsu.js"></script>
+  <script src="subjects/tienganh.js"></script>
+  <script src="subjects/hoahoc.js"></script>
+  <script src="subjects/sinhhoc.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
