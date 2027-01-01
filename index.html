@@ -2295,13 +2295,41 @@ window.SUBJECT_CONTENT.hoahoc = {
 
 </script>
   <script>
-/* Nội dung môn Sinh học — gửi nội dung để thêm vào đây */
+/* Tài liệu ôn tập Sinh học 11 cuối kì I */
 window.SUBJECT_CONTENT = window.SUBJECT_CONTENT || {};
 window.SUBJECT_CONTENT.sinhhoc = {
   exams: [],
   flashcards: [],
   summaries: [],
-  customTabs: [],
+  customTabs: [
+    {
+      id: 'on-tap-ck1',
+      label: '📗 Ôn tập cuối kì I',
+      html: `
+        <section class="space-y-4">
+          <div class="rounded-2xl bg-gradient-to-r from-green-600 to-lime-500 text-white p-5 sm:p-6">
+            <div class="text-3xl mb-2">📗</div>
+            <h3 class="text-xl sm:text-2xl font-extrabold">Ôn tập kiểm tra Sinh học 11 – Cuối kì I</h3>
+            <p class="text-sm opacity-90 mt-1">Tài liệu ôn tập được cung cấp dưới dạng Word, gồm nội dung và câu hỏi luyện tập.</p>
+          </div>
+          <div class="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 sm:p-6 shadow-sm">
+            <div class="flex flex-wrap items-center justify-between gap-3">
+              <div>
+                <h4 class="font-extrabold text-slate-900 dark:text-white">Sinh học 11 – Ôn tập cuối kì 1</h4>
+                <p class="text-sm text-slate-500 dark:text-slate-400 mt-1">Định dạng Microsoft Word (.docx)</p>
+              </div>
+              <span class="text-xs font-semibold px-3 py-1 rounded-full bg-green-100 text-green-800 dark:bg-green-950 dark:text-green-300">Tài liệu học tập</span>
+            </div>
+            <a href="sinh-ck1-tn.docx" download="Sinh-hoc-11-on-tap-cuoi-ki-1.docx"
+              class="inline-flex items-center justify-center gap-2 mt-5 w-full sm:w-auto px-5 py-3 rounded-xl bg-green-600 hover:bg-green-700 text-white font-bold text-sm shadow-sm transition">
+              ⬇️ Tải tài liệu Word
+            </a>
+            <p class="text-xs text-slate-500 dark:text-slate-400 mt-3">Nếu trình duyệt không tự tải xuống, hãy nhấn chuột phải vào nút và chọn “Lưu liên kết thành…”</p>
+          </div>
+        </section>
+      `,
+    },
+  ],
 };
 
 </script>
