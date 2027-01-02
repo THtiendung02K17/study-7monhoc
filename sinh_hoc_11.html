@@ -1,0 +1,813 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Luyện Đề Sinh Học 11 HK1 – 419 Câu Hỏi</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <style>
+:root {
+  --primary: #0f3d5e;
+  --accent: #16a34a;
+}
+html { scroll-behavior: smooth; }
+body {
+  font-family: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  background: #f1f5f9;
+  color: #0f172a;
+}
+.q-table, .ans-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.875rem;
+  margin: 0.5rem 0;
+}
+.q-table th, .q-table td, .ans-table th, .ans-table td {
+  border: 1px solid #cbd5e1;
+  padding: 6px 10px;
+  text-align: left;
+  vertical-align: top;
+}
+.q-table th, .ans-table th {
+  background: #14532d;
+  color: #ffffff;
+  font-weight: 600;
+}
+.q-table tr:nth-child(even), .ans-table tr:nth-child(even) {
+  background: #f8fafc;
+}
+.table-scroll {
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
+.nav-pill, .opt-btn { transition: all 0.15s ease; }
+.nav-pill:hover { transform: translateY(-1px); }
+.opt-btn:hover:not(:disabled) { border-color: #16a34a; background: #f0fdf4; }
+.question-card, #answer-key-section { scroll-margin-top: 132px; }
+.timer-warning { color: #fca5a5 !important; animation: pulse-warn 1.1s ease-in-out infinite; }
+@keyframes pulse-warn { 0%, 100% { opacity: 1; } 50% { opacity: 0.6; } }
+@media print {
+  body { background: #fff; }
+  .no-print { display: none !important; }
+  .question-card { break-inside: avoid; box-shadow: none !important; }
+  #answer-key-section { page-break-before: always; }
+}
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- Top Header -->
+  <header class="bg-[#14532d] text-white sticky top-0 z-40 shadow-md no-print">
+    <div class="max-w-7xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-lime-400/20 border border-lime-300/40 flex items-center justify-center font-extrabold text-lime-200 text-lg shrink-0">🧬</div>
+        <div>
+          <h1 class="text-base sm:text-lg font-extrabold tracking-tight leading-tight">Luyện Đề Sinh Học 11 – Ôn Tập HK1</h1>
+          <p class="text-xs text-emerald-100">5 chuyên đề • 330 Trắc nghiệm • 39 Đúng–Sai • 50 Trả lời ngắn</p>
+        </div>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-2">
+        <div class="flex items-center gap-1.5 bg-slate-900/40 border border-emerald-300/30 rounded-lg px-3 py-1.5">
+          <span class="text-xs text-emerald-100">⏱</span>
+          <span id="timer-display" class="font-mono font-bold text-sm text-lime-300">45:00</span>
+          <button id="btn-timer-toggle" type="button" class="ml-1 text-xs px-2 py-0.5 rounded bg-emerald-800 hover:bg-emerald-700 text-white font-medium transition">Bắt đầu</button>
+          <button id="btn-timer-reset" type="button" class="text-xs px-1.5 py-0.5 rounded bg-emerald-800/70 hover:bg-emerald-700 text-emerald-100 transition" title="Đặt lại đồng hồ">↺</button>
+        </div>
+        <button id="btn-submit-top" type="button" class="px-3.5 py-1.5 rounded-lg bg-lime-400 hover:bg-lime-300 text-slate-950 font-bold text-sm shadow transition">
+          Nộp bài &amp; Chấm điểm
+        </button>
+        <button id="btn-jump-key" type="button" class="px-3 py-1.5 rounded-lg bg-amber-400 hover:bg-amber-300 text-slate-950 font-bold text-sm transition">
+          Đáp án cuối đề
+        </button>
+      </div>
+    </div>
+
+    <div class="bg-[#0f3f22] border-t border-white/10">
+      <div class="max-w-7xl mx-auto px-4 py-2 flex flex-wrap items-center justify-between gap-2">
+        <div id="exam-tabs" class="flex flex-wrap items-center gap-1.5"></div>
+        <div class="flex flex-wrap items-center gap-2">
+          <label class="inline-flex items-center gap-1.5 text-xs font-semibold text-lime-100 bg-lime-500/20 border border-lime-400/40 px-2.5 py-1 rounded-lg cursor-pointer select-none">
+            <input id="chk-instant" type="checkbox" class="accent-lime-400 rounded" checked>
+            <span>⚡ Chấm ngay</span>
+          </label>
+          <label class="inline-flex items-center gap-1.5 text-xs text-emerald-100 bg-white/10 px-2.5 py-1 rounded-lg cursor-pointer select-none">
+            <input id="chk-shuffle" type="checkbox" class="accent-lime-400 rounded">
+            <span>Trộn câu &amp; đáp án</span>
+          </label>
+          <label class="inline-flex items-center gap-1.5 text-xs text-amber-200 bg-amber-500/20 border border-amber-300/30 px-2.5 py-1 rounded-lg cursor-pointer select-none" title="Ẩn tạm các câu phụ thuộc hình vẽ/biểu đồ gốc">
+            <input id="chk-hide-img" type="checkbox" class="accent-amber-400 rounded">
+            <span>Ẩn câu cần hình gốc</span>
+          </label>
+          <button id="btn-reset-exam" type="button" class="text-xs px-2.5 py-1 rounded-lg bg-white/10 hover:bg-white/20 text-white font-medium transition">
+            Làm lại
+          </button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <div id="toast" class="fixed bottom-5 right-5 z-50 hidden max-w-sm bg-slate-900 text-white text-sm px-4 py-3 rounded-xl shadow-xl border border-slate-700"></div>
+
+  <main class="max-w-7xl mx-auto w-full px-4 py-5 flex-1">
+    <!-- Topic Filter Bar -->
+    <div id="topic-bar" class="hidden mb-5 bg-white rounded-2xl border border-slate-200 p-4 shadow-sm">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h2 class="text-sm font-bold text-[#14532d]">Lọc theo chuyên đề / nội dung con</h2>
+          <p class="text-xs text-slate-500">Chọn chuyên đề để luyện tập nhanh các câu hỏi thuộc đúng bài học.</p>
+        </div>
+        <div id="topic-pills" class="flex flex-wrap gap-1.5"></div>
+      </div>
+    </div>
+
+    <!-- Banner -->
+    <section class="bg-white rounded-2xl border border-slate-200 p-5 mb-5 shadow-sm">
+      <div class="flex flex-wrap items-start justify-between gap-4">
+        <div>
+          <div class="flex flex-wrap items-center gap-2 mb-1.5">
+            <span id="exam-badge" class="inline-block text-xs font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200"></span>
+            <span id="instant-status-pill" class="inline-block text-xs font-bold px-2.5 py-0.5 rounded-full bg-amber-50 text-amber-800 border border-amber-200"></span>
+          </div>
+          <h2 id="exam-title" class="text-xl sm:text-2xl font-extrabold text-[#14532d]"></h2>
+          <p id="exam-subtitle" class="text-sm text-slate-600 mt-0.5"></p>
+        </div>
+
+        <div id="score-card" class="hidden bg-gradient-to-br from-[#14532d] to-[#15803d] text-white rounded-xl px-5 py-3 min-w-[260px] shadow">
+          <div class="text-xs uppercase tracking-wider text-lime-200 font-semibold">Kết quả hiện tại</div>
+          <div class="flex items-baseline gap-2 mt-0.5">
+            <span id="score-total" class="text-3xl font-extrabold">0.00</span>
+            <span id="score-max" class="text-sm text-emerald-100">/ 10,0 điểm (quy đổi)</span>
+          </div>
+          <div id="score-breakdown" class="text-xs text-emerald-50 mt-1 space-y-0.5"></div>
+        </div>
+      </div>
+
+      <div class="mt-4 pt-3 border-t border-slate-100 flex flex-wrap items-center justify-between gap-3">
+        <div class="flex items-center gap-3 flex-1 min-w-[220px]">
+          <span id="progress-text" class="text-xs font-semibold text-slate-600 whitespace-nowrap">Đã làm: 0/0</span>
+          <div class="flex-1 h-2 bg-slate-100 rounded-full overflow-hidden">
+            <div id="progress-bar" class="h-full bg-emerald-500 transition-all duration-300" style="width:0%"></div>
+          </div>
+        </div>
+        <div class="flex flex-wrap items-center gap-2">
+          <span id="img-count-pill" class="hidden text-xs font-semibold px-2.5 py-1 rounded-lg bg-amber-50 text-amber-800 border border-amber-200"></span>
+          <span id="history-badge" class="hidden text-xs font-semibold px-2.5 py-1 rounded-lg bg-slate-100 text-slate-600"></span>
+          <div id="random-regen-wrap" class="hidden">
+            <button id="btn-regen-random" type="button" class="text-xs px-3 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white font-semibold transition">
+              🎲 Tạo đề trộn mới
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+      <div class="lg:col-span-9 space-y-6">
+        <section id="section-mcq" class="space-y-4">
+          <div class="flex items-center justify-between bg-[#14532d] text-white px-4 py-2.5 rounded-xl">
+            <h3 class="font-bold text-sm sm:text-base">PHẦN I. TRẮC NGHIỆM NHIỀU LỰA CHỌN</h3>
+            <span id="mcq-meta" class="text-xs text-lime-200 font-semibold"></span>
+          </div>
+          <div id="mcq-container" class="space-y-4"></div>
+        </section>
+
+        <section id="section-tf" class="space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2 bg-[#14532d] text-white px-4 py-2.5 rounded-xl">
+            <h3 class="font-bold text-sm sm:text-base">PHẦN II. TRẮC NGHIỆM ĐÚNG – SAI</h3>
+            <span id="tf-meta" class="text-xs text-lime-200 font-semibold"></span>
+          </div>
+          <div id="tf-container" class="space-y-4"></div>
+        </section>
+
+        <section id="section-sa" class="space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2 bg-[#14532d] text-white px-4 py-2.5 rounded-xl">
+            <h3 class="font-bold text-sm sm:text-base">PHẦN III. TRẮC NGHIỆM TRẢ LỜI NGẮN</h3>
+            <span id="sa-meta" class="text-xs text-lime-200 font-semibold"></span>
+          </div>
+          <div id="sa-container" class="space-y-4"></div>
+        </section>
+
+        <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm flex flex-wrap items-center justify-between gap-3 no-print">
+          <p class="text-sm text-slate-600">Hoàn thành bài làm? Nhấn nộp bài để chấm điểm toàn bộ và xem bảng đáp án.</p>
+          <div class="flex flex-wrap gap-2">
+            <button id="btn-submit-bottom" type="button" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-sm shadow transition">Nộp bài &amp; Chấm điểm</button>
+            <button id="btn-print" type="button" class="px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold text-sm transition">🖨 In đề</button>
+          </div>
+        </div>
+
+        <section id="answer-key-section" class="bg-white rounded-2xl border-2 border-amber-300 shadow-sm overflow-hidden">
+          <div class="bg-amber-400 text-slate-950 px-5 py-3 flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center gap-2">
+              <span class="text-lg">🔑</span>
+              <h3 class="font-extrabold text-base">ĐÁP ÁN CUỐI ĐỀ</h3>
+            </div>
+            <button id="btn-toggle-key" type="button" class="text-xs font-bold px-3 py-1 rounded-lg bg-slate-950 text-amber-300 hover:bg-slate-800 transition no-print">Ẩn đáp án</button>
+          </div>
+          <div id="answer-key-body" class="p-5 space-y-5"></div>
+        </section>
+      </div>
+
+      <!-- Sticky Navigator -->
+      <aside class="lg:col-span-3 lg:sticky lg:top-[128px] space-y-4 no-print">
+        <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm">
+          <div class="flex items-center justify-between mb-3">
+            <h3 class="text-sm font-extrabold text-[#14532d]">Bảng điều hướng</h3>
+            <span id="nav-summary" class="text-xs font-semibold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-full">0/0</span>
+          </div>
+          <div class="space-y-3 text-xs max-h-[55vh] overflow-y-auto pr-1">
+            <div>
+              <div class="font-bold text-slate-500 uppercase tracking-wider mb-1.5">Phần I • Trắc nghiệm</div>
+              <div id="nav-mcq" class="grid grid-cols-6 gap-1"></div>
+            </div>
+            <div>
+              <div class="font-bold text-slate-500 uppercase tracking-wider mb-1.5">Phần II • Đúng – Sai</div>
+              <div id="nav-tf" class="grid grid-cols-6 gap-1"></div>
+            </div>
+            <div>
+              <div class="font-bold text-slate-500 uppercase tracking-wider mb-1.5">Phần III • Trả lời ngắn</div>
+              <div id="nav-sa" class="grid grid-cols-6 gap-1"></div>
+            </div>
+          </div>
+          <div class="mt-4 pt-3 border-t border-slate-100 grid grid-cols-2 gap-1.5 text-[11px] text-slate-600">
+            <div class="flex items-center gap-1.5"><span class="w-3 h-3 rounded bg-slate-100 border border-slate-300 inline-block"></span> Chưa làm</div>
+            <div class="flex items-center gap-1.5"><span class="w-3 h-3 rounded bg-sky-100 border border-sky-400 inline-block"></span> Đã chọn</div>
+            <div class="flex items-center gap-1.5"><span class="w-3 h-3 rounded bg-emerald-500 inline-block"></span> Đúng</div>
+            <div class="flex items-center gap-1.5"><span class="w-3 h-3 rounded bg-rose-500 inline-block"></span> Sai / Thiếu</div>
+          </div>
+          <div class="mt-4 pt-3 border-t border-slate-100 flex flex-col gap-2">
+            <a href="#answer-key-section" class="w-full text-center text-xs font-bold py-2 rounded-lg bg-amber-100 hover:bg-amber-200 text-amber-900 transition">⬇ Tới đáp án cuối đề</a>
+            <button id="btn-scroll-top" type="button" class="w-full text-center text-xs font-semibold py-2 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 transition">⬆ Lên đầu trang</button>
+          </div>
+        </div>
+        <div class="bg-gradient-to-br from-[#14532d] to-[#166534] text-white rounded-2xl p-4 shadow-sm text-xs space-y-2">
+          <div class="font-extrabold text-lime-300 text-sm">📌 Lưu ý câu có hình gốc</div>
+          <p class="text-emerald-50 leading-relaxed">Một số câu hỏi tham chiếu hình vẽ/biểu đồ gốc trong file Word. Các câu đó được đánh dấu <b>🖼 Cần hình gốc</b> kèm số trang. Bật <b>"Ẩn câu cần hình gốc"</b> nếu bạn muốn luyện thuần văn bản trước.</p>
+        </div>
+      </aside>
+    </div>
+  </main>
+
+  <footer class="bg-white border-t border-slate-200 py-4 mt-8 no-print">
+    <div class="max-w-7xl mx-auto px-4 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-500">
+      <span>Luyện Đề Sinh Học 11 HK1 • 5 chuyên đề • 419 câu hỏi chuẩn hóa từ tài liệu ôn tập</span>
+      <span>Tiến độ được lưu tự động trên trình duyệt.</span>
+    </div>
+  </footer>
+
+  <!-- Load 5 chapter data files -->
+  <script src="data/sinh_ch1.js"></script>
+  <script src="data/sinh_ch2.js"></script>
+  <script src="data/sinh_ch3.js"></script>
+  <script src="data/sinh_ch4.js"></script>
+  <script src="data/sinh_ch5.js"></script>
+  <script>
+(function () {
+  'use strict';
+  const STORAGE_KEY = 'sinhhoc11_hk1_app_v1';
+  const TF_POINTS = [0, 0.1, 0.25, 0.5, 1.0];
+  const LETTERS = ['A', 'B', 'C', 'D'];
+  const CHAPTERS = window.SINH_CHAPTERS || [];
+  const ALL_MCQ = CHAPTERS.flatMap(ch => ch.mcq.map(q => ({ ...q, _chLabel: ch.tabLabel })));
+  const ALL_TF = CHAPTERS.flatMap(ch => ch.tf.map(q => ({ ...q, _chLabel: ch.tabLabel })));
+  const ALL_SA = CHAPTERS.flatMap(ch => ch.sa.map(q => ({ ...q, _chLabel: ch.tabLabel })));
+
+  const $ = id => document.getElementById(id);
+  const esc = s => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+  const fmtNum = n => Number(n).toFixed(2).replace(/\.00$/, '.0').replace(/(\.\d)0$/, '$1').replace('.', ',');
+  const shuffle = arr => {
+    const a = arr.slice();
+    for (let i = a.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [a[i], a[j]] = [a[j], a[i]];
+    }
+    return a;
+  };
+  const norm = s => String(s ?? '').trim().toLowerCase().replace(/\s+/g, ' ').replace(/,/g, '.');
+  const checkSa = (q, userVal) => {
+    const u = norm(userVal);
+    if (!u) return false;
+    const targets = (q.accept || [q.answer]).map(norm);
+    return targets.includes(u) || targets.includes(u.replace(/\s*ml$/i, '').replace(/\s*s$/i, ''));
+  };
+
+  const defaultPersisted = () => ({ instant: true, shuffle: false, hideImg: false, exams: {}, bestScores: {} });
+  let persisted = (() => {
+    try {
+      const r = localStorage.getItem(STORAGE_KEY);
+      return r ? { ...defaultPersisted(), ...JSON.parse(r) } : defaultPersisted();
+    } catch { return defaultPersisted(); }
+  })();
+  const save = () => { try { localStorage.setItem(STORAGE_KEY, JSON.stringify(persisted)); } catch {} };
+
+  let activeTab = CHAPTERS[0]?.id || 'sinh-ch1';
+  let activeTopic = 'all';
+  let randomCache = null;
+  let shuffleMaps = {};
+  let keyVisible = true;
+  let timerSec = 45 * 60;
+  let timerRunning = false;
+  let timerHandle = null;
+
+  let toastTimer = null;
+  function showToast(msg, tone = 'dark') {
+    const el = $('toast');
+    const cls = {
+      dark: 'bg-slate-900 border-slate-700 text-white',
+      success: 'bg-emerald-700 border-emerald-500 text-white',
+      warn: 'bg-amber-600 border-amber-400 text-white',
+      info: 'bg-sky-700 border-sky-500 text-white',
+    }[tone] || 'bg-slate-900 border-slate-700 text-white';
+    el.className = `fixed bottom-5 right-5 z-50 max-w-sm text-sm px-4 py-3 rounded-xl shadow-xl border ${cls}`;
+    el.innerHTML = msg;
+    el.classList.remove('hidden');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => el.classList.add('hidden'), 3200);
+  }
+
+  function bucketOf(key) {
+    if (!persisted.exams[key]) persisted.exams[key] = { mcq: {}, tf: {}, sa: {}, saChecked: {}, submitted: false };
+    return persisted.exams[key];
+  }
+
+  function buildRandomExam() {
+    const poolMcq = persisted.hideImg ? ALL_MCQ.filter(x => !x.imgNote) : ALL_MCQ;
+    const poolTf = persisted.hideImg ? ALL_TF.filter(x => !x.imgNote) : ALL_TF;
+    const poolSa = persisted.hideImg ? ALL_SA.filter(x => !x.imgNote) : ALL_SA;
+    randomCache = {
+      id: 'random',
+      tabLabel: '🎲 Đề trộn',
+      badge: 'Đề chuẩn 45 phút • Trộn tự động',
+      title: 'Đề Ngẫu Nhiên – Tổng hợp 5 chuyên đề Sinh học 11',
+      subtitle: '18 Trắc nghiệm (4,5đ) • 4 Đúng–Sai (4,0đ) • 6 Trả lời ngắn (1,5đ)',
+      mcq: shuffle(poolMcq).slice(0, 18),
+      tf: shuffle(poolTf).slice(0, 4),
+      sa: shuffle(poolSa).slice(0, 6),
+    };
+    delete persisted.exams['random'];
+    delete shuffleMaps['random'];
+  }
+
+  function getCurrentData() {
+    if (activeTab === 'random') {
+      if (!randomCache) buildRandomExam();
+      return { key: 'random', exam: randomCache, isAll: false };
+    }
+    if (activeTab === 'all') {
+      const f = x => (activeTopic === 'all' || x._chLabel === activeTopic) && (!persisted.hideImg || !x.imgNote);
+      const mcq = ALL_MCQ.filter(f);
+      const tf = ALL_TF.filter(f);
+      const sa = ALL_SA.filter(f);
+      return {
+        key: `all-${activeTopic}`,
+        isAll: true,
+        exam: {
+          id: 'all',
+          badge: `Ngân hàng tổng hợp • ${activeTopic === 'all' ? 'Tất cả' : activeTopic}`,
+          title: activeTopic === 'all' ? 'Toàn bộ ngân hàng câu hỏi Sinh học 11' : `Tổng hợp: ${activeTopic}`,
+          subtitle: `${mcq.length} Trắc nghiệm • ${tf.length} Đúng–Sai • ${sa.length} Trả lời ngắn`,
+          mcq, tf, sa,
+        }
+      };
+    }
+    const ch = CHAPTERS.find(c => c.id === activeTab) || CHAPTERS[0];
+    const filterImg = arr => persisted.hideImg ? arr.filter(x => !x.imgNote) : arr;
+    return {
+      key: ch.id,
+      isAll: false,
+      exam: { ...ch, mcq: filterImg(ch.mcq), tf: filterImg(ch.tf), sa: filterImg(ch.sa) },
+      rawImgCount: ch.mcq.filter(x => x.imgNote).length + ch.tf.filter(x => x.imgNote).length + ch.sa.filter(x => x.imgNote).length,
+    };
+  }
+
+  function prepareOrder(key, exam) {
+    if (!persisted.shuffle) {
+      return { mcq: exam.mcq, tf: exam.tf, sa: exam.sa, optOrder: Object.fromEntries(exam.mcq.map(q => [q.id, [0, 1, 2, 3]])) };
+    }
+    if (!shuffleMaps[key]) {
+      const optOrder = {};
+      exam.mcq.forEach(q => { optOrder[q.id] = shuffle([0, 1, 2, 3]); });
+      shuffleMaps[key] = {
+        mcqIds: shuffle(exam.mcq.map(q => q.id)),
+        tfIds: shuffle(exam.tf.map(q => q.id)),
+        saIds: shuffle(exam.sa.map(q => q.id)),
+        optOrder,
+      };
+    }
+    const m = shuffleMaps[key];
+    const byId = list => Object.fromEntries(list.map(x => [x.id, x]));
+    const mm = byId(exam.mcq), tm = byId(exam.tf), sm = byId(exam.sa);
+    return {
+      mcq: m.mcqIds.filter(id => mm[id]).map(id => mm[id]),
+      tf: m.tfIds.filter(id => tm[id]).map(id => tm[id]),
+      sa: m.saIds.filter(id => sm[id]).map(id => sm[id]),
+      optOrder: m.optOrder,
+    };
+  }
+
+  function imgBadgeHtml(item) {
+    if (item.img) {
+      return `<div class="my-3"><img src="${esc(item.img)}" alt="Hình minh họa" class="max-w-full rounded-xl border border-slate-200 shadow-sm mx-auto"></div>`;
+    }
+    if (!item.imgNote) return '';
+    return `<div class="my-2.5 flex items-start gap-2.5 p-3 rounded-xl bg-amber-50 border border-dashed border-amber-300 text-amber-900 text-xs leading-relaxed">
+      <span class="text-base leading-none shrink-0">🖼</span>
+      <div><b>Câu hỏi có hình gốc trong file Word:</b> ${esc(item.imgNote)} <span class="opacity-80">(Chưa có ảnh tách rời — bạn có thể xem lại hình trong file gốc hoặc gửi đường dẫn file .docx để mình nhúng ảnh tự động.)</span></div>
+    </div>`;
+  }
+
+  function calcStats(key, exam) {
+    const b = bucketOf(key);
+    let mcqDone = 0, mcqRight = 0;
+    exam.mcq.forEach(q => {
+      if (b.mcq[q.id] !== undefined) {
+        mcqDone++;
+        if (b.mcq[q.id] === q.answer) mcqRight++;
+      }
+    });
+    let tfDone = 0, tfScore = 0, tfFull = 0;
+    exam.tf.forEach(q => {
+      const a = b.tf[q.id] || {};
+      const cnt = q.items.filter(it => a[it.label] !== undefined).length;
+      if (cnt > 0) tfDone++;
+      if (cnt === 4 || b.submitted || (persisted.instant && cnt > 0)) {
+        const r = q.items.filter(it => a[it.label] === it.answer).length;
+        tfScore += TF_POINTS[r] ?? 0;
+        if (r === 4) tfFull++;
+      }
+    });
+    let saDone = 0, saRight = 0;
+    exam.sa.forEach(q => {
+      const v = (b.sa[q.id] || '').trim();
+      if (v) {
+        saDone++;
+        if (checkSa(q, v)) saRight++;
+      }
+    });
+    const mcqMax = exam.mcq.length * 0.25;
+    const tfMax = exam.tf.length * 1.0;
+    const saMax = exam.sa.length * 0.25;
+    const rawTotal = mcqRight * 0.25 + tfScore + saRight * 0.25;
+    const rawMax = mcqMax + tfMax + saMax;
+    const scaled10 = rawMax > 0 ? (rawTotal / rawMax) * 10 : 0;
+    return {
+      mcqDone, mcqRight, mcqMax,
+      tfDone, tfScore, tfFull, tfMax,
+      saDone, saRight, saMax,
+      rawTotal, rawMax, scaled10,
+      doneItems: mcqDone + tfDone + saDone,
+      totalItems: exam.mcq.length + exam.tf.length + exam.sa.length,
+    };
+  }
+
+  function renderTabs() {
+    const tabs = [
+      ...CHAPTERS.map(c => ({ id: c.id, label: c.tabLabel })),
+      { id: 'random', label: '🎲 Đề trộn' },
+      { id: 'all', label: '📚 Tất cả (419)' },
+    ];
+    $('exam-tabs').innerHTML = tabs.map(t => `
+      <button type="button" data-tab="${t.id}" class="text-xs sm:text-[13px] px-3 py-1.5 rounded-lg transition ${
+        activeTab === t.id ? 'bg-lime-400 text-slate-950 font-extrabold shadow' : 'bg-white/10 hover:bg-white/20 text-white font-semibold'
+      }">${t.label}</button>`).join('');
+    $('exam-tabs').querySelectorAll('button[data-tab]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        activeTab = btn.dataset.tab;
+        activeTopic = 'all';
+        render();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      });
+    });
+  }
+
+  function render() {
+    renderTabs();
+    $('chk-instant').checked = persisted.instant;
+    $('chk-shuffle').checked = persisted.shuffle;
+    $('chk-hide-img').checked = persisted.hideImg;
+
+    const { key, exam, isAll, rawImgCount } = getCurrentData();
+    const b = bucketOf(key);
+    const prep = prepareOrder(key, exam);
+    const st = calcStats(key, exam);
+
+    // Topic bar only on 'all'
+    $('topic-bar').classList.toggle('hidden', !isAll);
+    if (isAll) {
+      const chNames = ['all', ...CHAPTERS.map(c => c.tabLabel)];
+      $('topic-pills').innerHTML = chNames.map(name => `
+        <button type="button" data-tp="${esc(name)}" class="text-xs font-semibold px-3 py-1.5 rounded-full border transition ${
+          activeTopic === name ? 'bg-[#14532d] text-white border-[#14532d]' : 'bg-slate-50 hover:bg-slate-100 text-slate-700 border-slate-200'
+        }">${name === 'all' ? 'Tất cả' : esc(name)}</button>`).join('');
+      $('topic-pills').querySelectorAll('button[data-tp]').forEach(btn => {
+        btn.addEventListener('click', () => { activeTopic = btn.dataset.tp; render(); });
+      });
+    }
+
+    $('exam-badge').textContent = exam.badge || '';
+    $('exam-title').textContent = exam.title || '';
+    $('exam-subtitle').textContent = exam.subtitle || '';
+    $('instant-status-pill').textContent = persisted.instant ? '⚡ Đang bật: Chấm ngay khi chọn' : '📝 Chế độ thi thử: Nộp bài mới chấm';
+    $('instant-status-pill').className = persisted.instant
+      ? 'inline-block text-xs font-bold px-2.5 py-0.5 rounded-full bg-amber-50 text-amber-800 border border-amber-200'
+      : 'inline-block text-xs font-bold px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-600 border border-slate-200';
+    $('random-regen-wrap').classList.toggle('hidden', activeTab !== 'random');
+
+    const ic = rawImgCount || 0;
+    $('img-count-pill').classList.toggle('hidden', ic === 0);
+    if (ic > 0) $('img-count-pill').textContent = `🖼 ${ic} câu có hình gốc`;
+
+    const best = persisted.bestScores[key];
+    $('history-badge').classList.toggle('hidden', best === undefined || isAll);
+    if (best !== undefined && !isAll) $('history-badge').textContent = `🏆 Cao nhất: ${best.toFixed(2)} / 10`;
+
+    $('mcq-meta').textContent = `${prep.mcq.length} câu • 0,25đ/câu`;
+    $('tf-meta').textContent = `${prep.tf.length} câu • 1 ý: 0,1 • 2 ý: 0,25 • 3 ý: 0,5 • 4 ý: 1,0đ`;
+    $('sa-meta').textContent = `${prep.sa.length} câu • 0,25đ/câu (nhập đáp án)`;
+
+    $('section-mcq').classList.toggle('hidden', prep.mcq.length === 0);
+    $('section-tf').classList.toggle('hidden', prep.tf.length === 0);
+    $('section-sa').classList.toggle('hidden', prep.sa.length === 0);
+
+    // Part I MCQ
+    $('mcq-container').innerHTML = prep.mcq.map((q, idx) => {
+      const chosen = b.mcq[q.id];
+      const hasAns = chosen !== undefined;
+      const reveal = b.submitted || (persisted.instant && hasAns);
+      const isRight = chosen === q.answer;
+      const order = prep.optOrder[q.id] || [0, 1, 2, 3];
+      const optsHtml = order.map((oi, di) => {
+        let cls = 'bg-white border-slate-200 text-slate-800';
+        let badge = 'bg-slate-100 text-slate-700';
+        let sfx = '';
+        if (reveal) {
+          if (oi === q.answer) { cls = 'bg-emerald-50 border-emerald-500 text-emerald-950 font-semibold'; badge = 'bg-emerald-600 text-white'; sfx = '<span class="ml-auto text-xs font-bold text-emerald-700 shrink-0">✓ Đúng</span>'; }
+          else if (oi === chosen) { cls = 'bg-rose-50 border-rose-400 text-rose-900'; badge = 'bg-rose-600 text-white'; sfx = '<span class="ml-auto text-xs font-bold text-rose-700 shrink-0">✗ Sai</span>'; }
+          else { cls = 'bg-slate-50 border-slate-200 text-slate-500'; }
+        } else if (oi === chosen) { cls = 'bg-sky-50 border-sky-500 text-sky-950 font-semibold ring-1 ring-sky-400'; badge = 'bg-sky-600 text-white'; }
+        return `<button type="button" data-mcq="${q.id}" data-orig="${oi}" ${b.submitted ? 'disabled' : ''} class="opt-btn w-full text-left flex items-start gap-2.5 px-3.5 py-2.5 rounded-xl border text-sm ${cls}">
+          <span class="w-6 h-6 rounded-lg flex items-center justify-center text-xs font-extrabold shrink-0 mt-0.5 ${badge}">${LETTERS[di]}</span>
+          <span class="flex-1 leading-snug">${q.options[oi]}</span>${sfx}</button>`;
+      }).join('');
+      const exp = reveal ? `<div class="mt-3 p-3 rounded-xl text-xs sm:text-sm border ${isRight ? 'bg-emerald-50 border-emerald-200 text-emerald-950' : (hasAns ? 'bg-rose-50 border-rose-200 text-rose-950' : 'bg-amber-50 border-amber-200 text-amber-950')}">
+        <b>${isRight ? '✅ Chính xác!' : (hasAns ? `❌ Chưa đúng — Đáp án: ${LETTERS[order.indexOf(q.answer)]}` : `ℹ Đáp án đúng: ${LETTERS[order.indexOf(q.answer)]}`)}</b>${q.explain ? `<div class="mt-1">${q.explain}</div>` : ''}</div>` : '';
+      return `<article id="card-${q.id}" class="question-card bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 shadow-sm">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+          <div class="flex items-center gap-2 flex-wrap">
+            <span class="px-2.5 py-0.5 rounded-lg bg-[#14532d] text-white text-xs font-bold">Câu ${idx + 1}</span>
+            <span class="px-2 py-0.5 rounded-md bg-slate-100 text-slate-600 text-[11px] font-semibold">${esc(q.topic || '')}</span>
+            ${q.imgNote ? '<span class="px-2 py-0.5 rounded-md bg-amber-100 text-amber-900 text-[11px] font-bold">🖼 Hình gốc</span>' : ''}
+            ${(activeTab === 'all' || activeTab === 'random') && q._chLabel ? `<span class="px-2 py-0.5 rounded-md bg-indigo-50 text-indigo-700 text-[11px] font-semibold">${esc(q._chLabel)}</span>` : ''}
+          </div>
+          <span class="text-xs font-semibold text-slate-400">0,25đ</span>
+        </div>
+        <div class="text-[15px] font-medium text-slate-900 leading-relaxed mb-2.5">${q.q}</div>
+        ${imgBadgeHtml(q)}
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">${optsHtml}</div>
+        ${exp}
+      </article>`;
+    }).join('');
+
+    // Part II TF
+    $('tf-container').innerHTML = prep.tf.map((q, idx) => {
+      const a = b.tf[q.id] || {};
+      const cnt = q.items.filter(it => a[it.label] !== undefined).length;
+      const right = q.items.filter(it => a[it.label] === it.answer).length;
+      const revealAll = b.submitted || (persisted.instant && cnt === 4);
+      const rows = q.items.map(it => {
+        const v = a[it.label];
+        const show = b.submitted || (persisted.instant && v !== undefined);
+        const btnCls = t => {
+          if (show && t === it.answer) return 'bg-emerald-600 text-white border-emerald-600 font-bold';
+          if (show && v === t && v !== it.answer) return 'bg-rose-600 text-white border-rose-600 font-bold';
+          if (v === t) return t ? 'bg-sky-600 text-white border-sky-600 font-bold' : 'bg-slate-700 text-white border-slate-700 font-bold';
+          return 'bg-white hover:bg-slate-100 text-slate-700 border-slate-300 font-semibold';
+        };
+        const stTxt = show ? (v === undefined ? `<span class="text-[11px] font-bold text-amber-700">${it.answer ? 'Đúng' : 'Sai'}</span>` : (v === it.answer ? '<span class="text-[11px] font-bold text-emerald-700">✓ Đúng</span>' : `<span class="text-[11px] font-bold text-rose-700">✗ (${it.answer ? 'Đúng' : 'Sai'})</span>`)) : '';
+        return `<tr class="${show ? (v === it.answer ? 'bg-emerald-50/70' : 'bg-rose-50/60') : 'bg-white'}">
+          <td class="font-bold text-[#14532d] w-8 text-center">${it.label})</td>
+          <td>${it.text}</td>
+          <td class="w-40 text-center">
+            <div class="inline-flex items-center gap-1.5">
+              <button type="button" data-tf="${q.id}" data-lbl="${it.label}" data-val="true" ${b.submitted ? 'disabled' : ''} class="text-xs px-2.5 py-1 rounded-lg border transition ${btnCls(true)}">Đúng</button>
+              <button type="button" data-tf="${q.id}" data-lbl="${it.label}" data-val="false" ${b.submitted ? 'disabled' : ''} class="text-xs px-2.5 py-1 rounded-lg border transition ${btnCls(false)}">Sai</button>
+            </div>
+            ${stTxt ? `<div class="mt-1">${stTxt}</div>` : ''}
+          </td>
+        </tr>`;
+      }).join('');
+      return `<article id="card-${q.id}" class="question-card bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 shadow-sm">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+          <div class="flex items-center gap-2 flex-wrap">
+            <span class="px-2.5 py-0.5 rounded-lg bg-[#14532d] text-white text-xs font-bold">Câu ${idx + 1} (Đ/S)</span>
+            <span class="px-2 py-0.5 rounded-md bg-slate-100 text-slate-600 text-[11px] font-semibold">${esc(q.topic || '')}</span>
+            ${q.imgNote ? '<span class="px-2 py-0.5 rounded-md bg-amber-100 text-amber-900 text-[11px] font-bold">🖼 Hình gốc</span>' : ''}
+          </div>
+          <span class="text-xs font-semibold text-slate-400">1,0đ</span>
+        </div>
+        <div class="text-[15px] font-medium text-slate-900 leading-relaxed mb-2.5">${q.stem}</div>
+        ${imgBadgeHtml(q)}
+        <div class="table-scroll"><table class="q-table"><thead><tr><th class="text-center">Ý</th><th>Nhận định</th><th class="text-center">Lựa chọn</th></tr></thead><tbody>${rows}</tbody></table></div>
+        ${revealAll ? `<div class="mt-3 p-3 rounded-xl text-xs sm:text-sm border ${right === 4 ? 'bg-emerald-50 border-emerald-200 text-emerald-950' : 'bg-amber-50 border-amber-200 text-amber-950'}"><b>Kết quả: đúng ${right}/4 ý → +${fmtNum(TF_POINTS[right] ?? 0)}đ</b></div>` : ''}
+      </article>`;
+    }).join('');
+
+    // Part III Short Answer
+    $('sa-container').innerHTML = prep.sa.map((q, idx) => {
+      const val = b.sa[q.id] || '';
+      const checked = b.submitted || b.saChecked[q.id];
+      const isRight = checkSa(q, val);
+      return `<article id="card-${q.id}" class="question-card bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 shadow-sm">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+          <div class="flex items-center gap-2 flex-wrap">
+            <span class="px-2.5 py-0.5 rounded-lg bg-[#14532d] text-white text-xs font-bold">Câu ${idx + 1} (TLN)</span>
+            <span class="px-2 py-0.5 rounded-md bg-slate-100 text-slate-600 text-[11px] font-semibold">${esc(q.topic || '')}</span>
+            ${q.imgNote ? '<span class="px-2 py-0.5 rounded-md bg-amber-100 text-amber-900 text-[11px] font-bold">🖼 Hình gốc</span>' : ''}
+          </div>
+          <span class="text-xs font-semibold text-slate-400">0,25đ</span>
+        </div>
+        <div class="text-[15px] font-medium text-slate-900 leading-relaxed mb-2.5">${q.q}</div>
+        ${imgBadgeHtml(q)}
+        <div class="flex flex-wrap items-center gap-2 mt-2">
+          <input type="text" data-sa-in="${q.id}" value="${esc(val)}" placeholder="Nhập đáp án ngắn (VD: 3 hoặc 37,5)..." ${b.submitted ? 'disabled' : ''}
+            class="flex-1 min-w-[200px] max-w-xs px-3.5 py-2 rounded-xl border border-slate-300 bg-slate-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500 text-sm font-semibold">
+          <button type="button" data-sa-chk="${q.id}" class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold transition no-print">Kiểm tra</button>
+        </div>
+        ${checked ? `<div class="mt-3 p-3 rounded-xl text-xs sm:text-sm border ${isRight ? 'bg-emerald-50 border-emerald-200 text-emerald-950' : 'bg-rose-50 border-rose-200 text-rose-950'}">
+          <b>${isRight ? '✅ Chính xác!' : '❌ Chưa đúng'}</b> — Đáp án: <b>${esc(q.answer)}</b>
+          ${q.explain ? `<div class="mt-1">${q.explain}</div>` : ''}
+        </div>` : ''}
+      </article>`;
+    }).join('');
+
+    // Wire events
+    $('mcq-container').querySelectorAll('button[data-mcq]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        if (b.submitted) return;
+        b.mcq[btn.dataset.mcq] = Number(btn.dataset.orig);
+        save();
+        render();
+      });
+    });
+    $('tf-container').querySelectorAll('button[data-tf]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        if (b.submitted) return;
+        if (!b.tf[btn.dataset.tf]) b.tf[btn.dataset.tf] = {};
+        b.tf[btn.dataset.tf][btn.dataset.lbl] = btn.dataset.val === 'true';
+        save();
+        render();
+      });
+    });
+    $('sa-container').querySelectorAll('input[data-sa-in]').forEach(inp => {
+      inp.addEventListener('input', () => {
+        b.sa[inp.dataset.saIn] = inp.value;
+        save();
+      });
+      inp.addEventListener('keydown', e => {
+        if (e.key === 'Enter') {
+          b.saChecked[inp.dataset.saIn] = true;
+          save();
+          render();
+        }
+      });
+    });
+    $('sa-container').querySelectorAll('button[data-sa-chk]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        b.saChecked[btn.dataset.saChk] = true;
+        save();
+        render();
+      });
+    });
+
+    // Progress, Score, Nav
+    const pct = st.totalItems ? Math.round((st.doneItems / st.totalItems) * 100) : 0;
+    $('progress-text').textContent = `Đã làm: ${st.doneItems}/${st.totalItems} (${pct}%)`;
+    $('progress-bar').style.width = `${pct}%`;
+    $('nav-summary').textContent = `${st.doneItems}/${st.totalItems}`;
+
+    const showScore = b.submitted || (persisted.instant && st.doneItems > 0);
+    $('score-card').classList.toggle('hidden', !showScore);
+    if (showScore) {
+      $('score-total').textContent = st.scaled10.toFixed(2);
+      $('score-max').textContent = `/ 10,0 (${fmtNum(st.rawTotal)}/${fmtNum(st.rawMax)}đ gốc)`;
+      $('score-breakdown').innerHTML = `
+        <div>P.I (TN): <b>${st.mcqRight}/${prep.mcq.length}</b> câu đúng</div>
+        <div>P.II (Đ/S): <b>${fmtNum(st.tfScore)}/${fmtNum(st.tfMax)}đ</b> (${st.tfFull}/${prep.tf.length} trọn 4/4)</div>
+        <div>P.III (TLN): <b>${st.saRight}/${prep.sa.length}</b> câu đúng</div>`;
+    }
+
+    $('nav-mcq').innerHTML = prep.mcq.map((q, i) => {
+      const c = b.mcq[q.id];
+      const rev = b.submitted || (persisted.instant && c !== undefined);
+      let cls = 'bg-slate-100 border-slate-300 text-slate-700';
+      if (rev) cls = c === q.answer ? 'bg-emerald-500 border-emerald-600 text-white' : (c !== undefined ? 'bg-rose-500 border-rose-600 text-white' : 'bg-amber-100 border-amber-400 text-amber-900');
+      else if (c !== undefined) cls = 'bg-sky-100 border-sky-400 text-sky-900';
+      return `<button type="button" data-jump="card-${q.id}" class="nav-pill h-7 rounded border text-[11px] font-bold ${cls}">${i + 1}</button>`;
+    }).join('');
+    $('nav-tf').innerHTML = prep.tf.map((q, i) => {
+      const a = b.tf[q.id] || {};
+      const cnt = q.items.filter(it => a[it.label] !== undefined).length;
+      const r = q.items.filter(it => a[it.label] === it.answer).length;
+      let cls = 'bg-slate-100 border-slate-300 text-slate-700';
+      if (b.submitted || (persisted.instant && cnt === 4)) cls = r === 4 ? 'bg-emerald-500 border-emerald-600 text-white' : (r >= 2 ? 'bg-amber-400 border-amber-500 text-slate-950' : 'bg-rose-500 border-rose-600 text-white');
+      else if (cnt > 0) cls = 'bg-sky-100 border-sky-400 text-sky-900';
+      return `<button type="button" data-jump="card-${q.id}" class="nav-pill h-7 rounded border text-[11px] font-bold ${cls}">${i + 1}</button>`;
+    }).join('');
+    $('nav-sa').innerHTML = prep.sa.map((q, i) => {
+      const v = (b.sa[q.id] || '').trim();
+      const chk = b.submitted || b.saChecked[q.id];
+      let cls = 'bg-slate-100 border-slate-300 text-slate-700';
+      if (chk && v) cls = checkSa(q, v) ? 'bg-emerald-500 border-emerald-600 text-white' : 'bg-rose-500 border-rose-600 text-white';
+      else if (v) cls = 'bg-sky-100 border-sky-400 text-sky-900';
+      return `<button type="button" data-jump="card-${q.id}" class="nav-pill h-7 rounded border text-[11px] font-bold ${cls}">${i + 1}</button>`;
+    }).join('');
+    document.querySelectorAll('button[data-jump]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const t = $(btn.dataset.jump);
+        if (t) t.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      });
+    });
+
+    // Answer key
+    $('answer-key-body').classList.toggle('hidden', !keyVisible);
+    $('btn-toggle-key').textContent = keyVisible ? 'Ẩn đáp án' : 'Hiện đáp án';
+    if (keyVisible) {
+      const mcqChunks = [];
+      for (let i = 0; i < prep.mcq.length; i += 10) {
+        const slice = prep.mcq.slice(i, i + 10);
+        mcqChunks.push(`<tr>${slice.map((_, k) => `<th class="text-center">${i + k + 1}</th>`).join('')}</tr>
+          <tr>${slice.map(q => {
+            const ord = prep.optOrder[q.id] || [0, 1, 2, 3];
+            return `<td class="text-center font-extrabold text-emerald-800">${LETTERS[ord.indexOf(q.answer)]}</td>`;
+          }).join('')}</tr>`);
+      }
+      const tfRows = prep.tf.map((q, i) => `<tr><td class="font-bold text-[#14532d]">Câu ${i + 1}</td>${q.items.map(it => `<td class="text-center font-bold ${it.answer ? 'text-emerald-700' : 'text-rose-700'}">${it.label}) ${it.answer ? 'Đ' : 'S'}</td>`).join('')}</tr>`).join('');
+      const saChunks = [];
+      for (let i = 0; i < prep.sa.length; i += 6) {
+        const slice = prep.sa.slice(i, i + 6);
+        saChunks.push(`<tr>${slice.map((_, k) => `<th class="text-center">Câu ${i + k + 1}</th>`).join('')}</tr>
+          <tr>${slice.map(q => `<td class="text-center font-bold text-emerald-800">${esc(q.answer)}</td>`).join('')}</tr>`);
+      }
+      $('answer-key-body').innerHTML = `
+        ${prep.mcq.length ? `<div><h4 class="text-sm font-extrabold text-[#14532d] mb-2">Phần I – Trắc nghiệm</h4><div class="table-scroll"><table class="ans-table">${mcqChunks.join('')}</table></div></div>` : ''}
+        ${prep.tf.length ? `<div><h4 class="text-sm font-extrabold text-[#14532d] mb-2">Phần II – Đúng / Sai</h4><div class="table-scroll"><table class="ans-table"><thead><tr><th>Câu</th><th class="text-center">a</th><th class="text-center">b</th><th class="text-center">c</th><th class="text-center">d</th></tr></thead><tbody>${tfRows}</tbody></table></div></div>` : ''}
+        ${prep.sa.length ? `<div><h4 class="text-sm font-extrabold text-[#14532d] mb-2">Phần III – Trả lời ngắn</h4><div class="table-scroll"><table class="ans-table">${saChunks.join('')}</table></div></div>` : ''}`;
+    }
+  }
+
+  function renderTimer() {
+    const m = Math.floor(timerSec / 60), s = timerSec % 60;
+    $('timer-display').textContent = `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+    $('timer-display').classList.toggle('timer-warning', timerSec <= 300 && timerSec > 0);
+    $('btn-timer-toggle').textContent = timerRunning ? 'Tạm dừng' : 'Bắt đầu';
+  }
+  function stopTimer() { timerRunning = false; clearInterval(timerHandle); timerHandle = null; renderTimer(); }
+  function submitExam() {
+    const { key, exam, isAll } = getCurrentData();
+    bucketOf(key).submitted = true;
+    const st = calcStats(key, exam);
+    if (!isAll) persisted.bestScores[key] = Math.max(persisted.bestScores[key] ?? 0, st.scaled10);
+    save(); stopTimer(); render();
+    showToast(`🎉 Đã nộp bài! Điểm quy đổi: <b>${st.scaled10.toFixed(2)} / 10</b>`, 'success');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  $('btn-timer-toggle').addEventListener('click', () => {
+    if (timerRunning) return stopTimer();
+    if (timerSec <= 0) timerSec = 45 * 60;
+    timerRunning = true; renderTimer();
+    timerHandle = setInterval(() => {
+      timerSec--;
+      if (timerSec <= 0) { timerSec = 0; stopTimer(); showToast('⏰ Hết giờ!', 'warn'); submitExam(); return; }
+      renderTimer();
+    }, 1000);
+  });
+  $('btn-timer-reset').addEventListener('click', () => { stopTimer(); timerSec = 45 * 60; renderTimer(); });
+  $('btn-submit-top').addEventListener('click', submitExam);
+  $('btn-submit-bottom').addEventListener('click', submitExam);
+  $('btn-reset-exam').addEventListener('click', () => {
+    const { key } = getCurrentData();
+    delete persisted.exams[key];
+    delete shuffleMaps[key];
+    save(); stopTimer(); timerSec = 45 * 60; renderTimer(); render();
+    showToast('Đã làm mới bài làm.', 'info');
+  });
+  $('btn-print').addEventListener('click', () => window.print());
+  $('btn-scroll-top').addEventListener('click', () => window.scrollTo({ top: 0, behavior: 'smooth' }));
+  $('btn-jump-key').addEventListener('click', () => { keyVisible = true; render(); $('answer-key-section').scrollIntoView({ behavior: 'smooth' }); });
+  $('btn-toggle-key').addEventListener('click', () => { keyVisible = !keyVisible; render(); });
+  $('chk-instant').addEventListener('change', e => { persisted.instant = e.target.checked; save(); render(); });
+  $('chk-shuffle').addEventListener('change', e => { persisted.shuffle = e.target.checked; shuffleMaps = {}; save(); render(); });
+  $('chk-hide-img').addEventListener('change', e => {
+    persisted.hideImg = e.target.checked;
+    if (activeTab === 'random') buildRandomExam();
+    save(); render();
+  });
+  $('btn-regen-random').addEventListener('click', () => { buildRandomExam(); stopTimer(); timerSec = 45 * 60; renderTimer(); render(); showToast('🎲 Đã tạo đề trộn mới!', 'success'); });
+
+  renderTimer();
+  render();
+})();
+  </script>
+</body>
+</html>
