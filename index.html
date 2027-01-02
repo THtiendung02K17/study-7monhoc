@@ -156,14 +156,14 @@ window.SUBJECTS = [
   </script>
 
   <!-- Data & Subject Modules -->
-  <script src="data/tin_exams.js"></script>
-  <script src="subjects/tin.js"></script>
-  <script src="data/sinh_ch1.js"></script>
-  <script src="data/sinh_ch2.js"></script>
-  <script src="data/sinh_ch3.js"></script>
-  <script src="data/sinh_ch4.js"></script>
-  <script src="data/sinh_ch5.js"></script>
-  <script src="subjects/sinhhoc.js"></script>
+  <script src="tin_exams.js"></script>
+  <script src="tin.js"></script>
+  <script src="sinh_ch1.js"></script>
+  <script src="sinh_ch2.js"></script>
+  <script src="sinh_ch3.js"></script>
+  <script src="sinh_ch4.js"></script>
+  <script src="sinh_ch5.js"></script>
+  <script src="sinhhoc.js"></script>
 
   <!-- Main App Logic (upgraded with Short Answer + imgNote/img support) -->
   <script>
@@ -469,7 +469,7 @@ window.SUBJECTS = [
   }
 
   function renderQuizTab(subject, content) {
-    if (!content.exams || content.exams.length === 0) return renderEmptySlot(subject, 'Luyện đề', `subjects/${subject.id}.js`);
+    if (!content.exams || content.exams.length === 0) return renderEmptySlot(subject, 'Luyện đề', `${subject.id}.js`);
     if (activeExamIdx >= content.exams.length) activeExamIdx = 0;
     const exam = content.exams[activeExamIdx];
     const key = `${subject.id}:${exam.id || activeExamIdx}`;
@@ -570,7 +570,7 @@ window.SUBJECTS = [
 
   function renderFlashcardTab(subject, content) {
     const cards = content.flashcards || [];
-    if (cards.length === 0) return renderEmptySlot(subject, 'Flashcard', `subjects/${subject.id}.js`);
+    if (cards.length === 0) return renderEmptySlot(subject, 'Flashcard', `${subject.id}.js`);
     if (fcIdx >= cards.length) fcIdx = 0;
     const c = cards[fcIdx];
     const knownCount = cards.filter(x => state.fcStatus[x.id] === 'known').length;
@@ -603,7 +603,7 @@ window.SUBJECTS = [
 
   function renderSummaryTab(subject, content) {
     const sums = content.summaries || [];
-    if (sums.length === 0) return renderEmptySlot(subject, 'Tóm tắt / Sơ đồ', `subjects/${subject.id}.js`);
+    if (sums.length === 0) return renderEmptySlot(subject, 'Tóm tắt / Sơ đồ', `${subject.id}.js`);
     return `<div class="grid grid-cols-1 lg:grid-cols-2 gap-4">${sums.map(s => `<section class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm overflow-hidden">
       <div class="px-4 py-3 bg-gradient-to-r ${subject.gradient} text-white"><h3 class="font-extrabold text-sm sm:text-base">${s.title}</h3>${s.subtitle ? `<p class="text-xs opacity-90 mt-0.5">${s.subtitle}</p>` : ''}</div>
       <div class="p-4 space-y-3 content-body text-sm">${(s.sections || []).map(sec => `<div class="bg-slate-50 dark:bg-slate-800/60 rounded-xl p-3 border border-slate-200/70 dark:border-slate-700/60"><div class="font-bold text-[#0f3d5e] dark:text-teal-300 mb-1">${sec.heading}</div><ul>${(sec.items || []).map(it => `<li>${it}</li>`).join('')}</ul></div>`).join('')}</div>
