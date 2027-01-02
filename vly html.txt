@@ -1,0 +1,1158 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>StudyHub 11 – Học Tập 7 Môn</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            brand: '#0f3d5e',
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    html { scroll-behavior: smooth; }
+    body { font-family: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    .table-scroll { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+    .q-table, .ans-table { width: 100%; border-collapse: collapse; font-size: 0.875rem; margin: 0.5rem 0; }
+    .q-table th, .q-table td, .ans-table th, .ans-table td { border: 1px solid #cbd5e1; padding: 6px 10px; text-align: left; vertical-align: top; }
+    .dark .q-table th, .dark .q-table td, .dark .ans-table th, .dark .ans-table td { border-color: #334155; }
+    .q-table th, .ans-table th { background: #0f3d5e; color: #ffffff; font-weight: 600; }
+    .q-table tr:nth-child(even), .ans-table tr:nth-child(even) { background: #f8fafc; }
+    .dark .q-table tr:nth-child(even), .dark .ans-table tr:nth-child(even) { background: rgba(30, 41, 59, 0.5); }
+
+    .fc-scene { perspective: 1100px; cursor: pointer; }
+    .fc-card { position: relative; width: 100%; min-height: 290px; transform-style: preserve-3d; transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1); }
+    .fc-card.is-flipped { transform: rotateY(180deg); }
+    .fc-face { position: absolute; inset: 0; backface-visibility: hidden; -webkit-backface-visibility: hidden; display: flex; flex-direction: column; justify-content: space-between; border-radius: 1.25rem; padding: 1.5rem; overflow-y: auto; }
+    .fc-back { transform: rotateY(180deg); }
+
+    .content-body code { background: #e2e8f0; color: #0f3d5e; padding: 1px 5px; border-radius: 4px; font-size: 0.85em; font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; }
+    .dark .content-body code { background: #1e293b; color: #5eead4; }
+    .content-body ul { list-style-type: disc; padding-left: 1.25rem; margin: 0.35rem 0; }
+    .content-body li { margin-bottom: 0.25rem; }
+
+    @media (max-width: 640px) {
+      .fc-card { min-height: 320px; }
+      .fc-face { padding: 1.2rem; }
+    }
+    @media print {
+      .no-print { display: none !important; }
+      aside { display: none !important; }
+    }
+  </style>
+</head>
+<body class="bg-slate-100 text-slate-900 dark:bg-slate-950 dark:text-slate-100 min-h-screen flex flex-col transition-colors duration-200">
+  <div class="flex flex-1 min-h-screen">
+    <aside class="hidden lg:flex lg:flex-col lg:w-64 lg:shrink-0 bg-white dark:bg-slate-900 border-r border-slate-200 dark:border-slate-800 sticky top-0 h-screen">
+      <div class="p-4 border-b border-slate-200 dark:border-slate-800 flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-[#0f3d5e] to-teal-500 text-white font-extrabold flex items-center justify-center text-lg shadow-sm shrink-0">7</div>
+        <div class="min-w-0">
+          <div class="font-extrabold text-sm text-[#0f3d5e] dark:text-teal-300 truncate">StudyHub 7 Môn</div>
+          <div class="text-[11px] text-slate-500 dark:text-slate-400 truncate">Không gian ôn tập đa môn</div>
+        </div>
+      </div>
+      <div class="p-3">
+        <div class="relative">
+          <input id="search-desktop" type="search" placeholder="Tìm nhanh môn / bài / thẻ..."
+            class="w-full pl-8 pr-3 py-2 text-xs rounded-xl bg-slate-100 dark:bg-slate-800 border border-transparent focus:border-teal-500 focus:bg-white dark:focus:bg-slate-900 focus:outline-none transition">
+          <span class="absolute left-2.5 top-1/2 -translate-y-1/2 text-xs text-slate-400">🔍</span>
+        </div>
+      </div>
+      <nav class="flex-1 overflow-y-auto px-3 pb-4 space-y-1">
+        <button type="button" data-nav="home" class="sidebar-link w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-sm font-semibold transition">
+          <span class="text-base">🏠</span><span>Tổng quan</span>
+        </button>
+        <div class="pt-3 pb-1 px-3 text-[11px] font-bold uppercase tracking-wider text-slate-400 dark:text-slate-500">7 môn học</div>
+        <div id="sidebar-subjects" class="space-y-1"></div>
+      </nav>
+      <div class="p-3 border-t border-slate-200 dark:border-slate-800 flex items-center justify-between gap-2">
+        <button id="btn-theme-desktop" type="button" class="flex-1 text-xs font-semibold px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 transition">🌙 Giao diện tối</button>
+        <button id="btn-export-data" type="button" title="Sao lưu dữ liệu học tập" class="text-xs font-semibold px-2.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 transition">💾</button>
+      </div>
+    </aside>
+
+    <div class="flex-1 flex flex-col min-w-0">
+      <header class="bg-white/95 dark:bg-slate-900/95 backdrop-blur border-b border-slate-200 dark:border-slate-800 sticky top-0 z-30 no-print">
+        <div class="max-w-6xl mx-auto px-3 sm:px-6 py-2.5 flex items-center justify-between gap-3">
+          <div class="flex items-center gap-2.5 min-w-0">
+            <button id="btn-mobile-menu" type="button" class="lg:hidden w-9 h-9 rounded-xl bg-slate-100 dark:bg-slate-800 flex items-center justify-center text-base shrink-0" aria-label="Mở menu môn học">☰</button>
+            <div class="min-w-0">
+              <h1 id="topbar-title" class="text-sm sm:text-lg font-extrabold text-[#0f3d5e] dark:text-white truncate leading-tight">Tổng quan 7 môn học</h1>
+              <p id="topbar-subtitle" class="text-[11px] sm:text-xs text-slate-500 dark:text-slate-400 truncate">Đã tích hợp Sinh học 11 &amp; Vật lý 11</p>
+            </div>
+          </div>
+          <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+            <div id="header-quiz-controls" class="hidden items-center gap-1.5">
+              <div class="flex items-center gap-1 bg-slate-100 dark:bg-slate-800 rounded-lg px-2 py-1 text-xs font-mono font-bold">
+                <span>⏱</span>
+                <span id="timer-display" class="text-teal-700 dark:text-teal-300">45:00</span>
+                <button id="btn-timer-toggle" type="button" class="ml-1 px-1.5 py-0.5 rounded bg-slate-200 dark:bg-slate-700 font-sans font-semibold text-[11px]">Bật</button>
+              </div>
+            </div>
+            <button id="btn-theme-mobile" type="button" class="lg:hidden w-9 h-9 rounded-xl bg-slate-100 dark:bg-slate-800 flex items-center justify-center text-sm" aria-label="Đổi giao diện sáng/tối">🌙</button>
+          </div>
+        </div>
+        <div class="lg:hidden border-t border-slate-100 dark:border-slate-800/80">
+          <div id="mobile-subject-strip" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar px-3 py-2"></div>
+        </div>
+      </header>
+
+      <div id="mobile-drawer" class="fixed inset-0 z-50 hidden lg:hidden">
+        <div id="mobile-drawer-backdrop" class="absolute inset-0 bg-slate-950/50 backdrop-blur-[1px]"></div>
+        <div class="relative w-72 max-w-[82vw] h-full bg-white dark:bg-slate-900 shadow-2xl flex flex-col">
+          <div class="p-4 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between">
+            <div class="flex items-center gap-2.5">
+              <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-[#0f3d5e] to-teal-500 text-white font-extrabold flex items-center justify-center">7</div>
+              <div class="font-extrabold text-sm text-[#0f3d5e] dark:text-teal-300">StudyHub 7 Môn</div>
+            </div>
+            <button id="btn-close-drawer" type="button" class="w-8 h-8 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">✕</button>
+          </div>
+          <div class="p-3">
+            <input id="search-mobile" type="search" placeholder="🔍 Tìm nhanh môn / bài / thẻ..." class="w-full px-3 py-2 text-sm rounded-xl bg-slate-100 dark:bg-slate-800 focus:outline-none focus:ring-2 focus:ring-teal-500">
+          </div>
+          <nav class="flex-1 overflow-y-auto px-3 pb-4 space-y-1">
+            <button type="button" data-nav="home" class="drawer-link w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-sm font-semibold"><span>🏠</span><span>Tổng quan</span></button>
+            <div class="pt-3 pb-1 px-3 text-[11px] font-bold uppercase tracking-wider text-slate-400">7 môn học</div>
+            <div id="drawer-subjects" class="space-y-1"></div>
+          </nav>
+          <div class="p-3 border-t border-slate-200 dark:border-slate-800">
+            <button id="btn-export-mobile" type="button" class="w-full text-xs font-semibold px-3 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800">💾 Sao lưu tiến độ &amp; ghi chú</button>
+          </div>
+        </div>
+      </div>
+
+      <main id="main-content" class="flex-1 max-w-6xl w-full mx-auto px-3 sm:px-6 py-4 sm:py-6 pb-20 lg:pb-8"></main>
+    </div>
+  </div>
+
+  <div id="toast" class="fixed bottom-16 lg:bottom-5 right-4 left-4 sm:left-auto z-50 hidden max-w-sm bg-slate-900 text-white text-sm px-4 py-3 rounded-xl shadow-xl border border-slate-700"></div>
+
+  <nav id="mobile-bottom-nav" class="lg:hidden fixed bottom-0 inset-x-0 z-30 bg-white/95 dark:bg-slate-900/95 backdrop-blur border-t border-slate-200 dark:border-slate-800 flex items-center justify-around py-1.5 px-2 pb-[max(0.375rem,env(safe-area-inset-bottom))] no-print">
+    <button type="button" data-bottom="home" class="flex flex-col items-center gap-0.5 text-[11px] font-semibold px-3 py-1 rounded-xl"><span class="text-base leading-none">🏠</span><span>Trang chủ</span></button>
+    <button type="button" data-bottom="quiz" class="flex flex-col items-center gap-0.5 text-[11px] font-semibold px-3 py-1 rounded-xl"><span class="text-base leading-none">📝</span><span>Luyện đề</span></button>
+    <button type="button" data-bottom="flashcard" class="flex flex-col items-center gap-0.5 text-[11px] font-semibold px-3 py-1 rounded-xl"><span class="text-base leading-none">🗂</span><span>Flashcard</span></button>
+    <button type="button" data-bottom="summary" class="flex flex-col items-center gap-0.5 text-[11px] font-semibold px-3 py-1 rounded-xl"><span class="text-base leading-none">🧠</span><span>Tóm tắt</span></button>
+    <button type="button" data-bottom="notes" class="flex flex-col items-center gap-0.5 text-[11px] font-semibold px-3 py-1 rounded-xl"><span class="text-base leading-none">📒</span><span>Ghi chú</span></button>
+  </nav>
+
+  <script>
+    window.SUBJECT_CONTENT = window.SUBJECT_CONTENT || {};
+    window.SUBJECTS = [
+      { id: 'tin', name: 'Tin học', short: 'Tin', icon: '💻', desc: 'Lập trình, Hệ điều hành, CSDL & SQL', gradient: 'from-sky-600 to-cyan-500', badgeBg: 'bg-sky-50 text-sky-700 border-sky-200 dark:bg-sky-950/60 dark:text-sky-300 dark:border-sky-800', activeBtn: 'bg-sky-600 text-white' },
+      { id: 'toan', name: 'Toán', short: 'Toán', icon: '📐', desc: 'Đại số, Giải tích & Hình học', gradient: 'from-indigo-600 to-blue-500', badgeBg: 'bg-indigo-50 text-indigo-700 border-indigo-200 dark:bg-indigo-950/60 dark:text-indigo-300 dark:border-indigo-800', activeBtn: 'bg-indigo-600 text-white' },
+      { id: 'vatly', name: 'Vật lý', short: 'Lý', icon: '⚡', desc: 'Dao động, Sóng cơ, Giao thoa & Đồ thị 11', gradient: 'from-amber-500 to-orange-500', badgeBg: 'bg-amber-50 text-amber-800 border-amber-200 dark:bg-amber-950/60 dark:text-amber-300 dark:border-amber-800', activeBtn: 'bg-amber-500 text-slate-950' },
+      { id: 'lichsu', name: 'Lịch sử', short: 'Sử', icon: '📜', desc: 'Dòng thời gian, Sự kiện & Nhân vật', gradient: 'from-rose-600 to-red-500', badgeBg: 'bg-rose-50 text-rose-700 border-rose-200 dark:bg-rose-950/60 dark:text-rose-300 dark:border-rose-800', activeBtn: 'bg-rose-600 text-white' },
+      { id: 'tienganh', name: 'Tiếng Anh', short: 'Anh', icon: '🇬🇧', desc: 'Từ vựng, Ngữ pháp, Reading & Listening', gradient: 'from-violet-600 to-purple-500', badgeBg: 'bg-violet-50 text-violet-700 border-violet-200 dark:bg-violet-950/60 dark:text-violet-300 dark:border-violet-800', activeBtn: 'bg-violet-600 text-white' },
+      { id: 'hoahoc', name: 'Hóa học', short: 'Hóa', icon: '🧪', desc: 'Phương trình, Phản ứng & Bài tập tính toán', gradient: 'from-teal-600 to-emerald-500', badgeBg: 'bg-teal-50 text-teal-700 border-teal-200 dark:bg-teal-950/60 dark:text-teal-300 dark:border-teal-800', activeBtn: 'bg-teal-600 text-white' },
+      { id: 'sinhhoc', name: 'Sinh học', short: 'Sinh', icon: '🧬', desc: 'Quang hợp, Hô hấp, Tuần hoàn & Miễn dịch 11', gradient: 'from-green-600 to-lime-500', badgeBg: 'bg-green-50 text-green-700 border-green-200 dark:bg-green-950/60 dark:text-green-300 dark:border-green-800', activeBtn: 'bg-green-600 text-white' },
+    ];
+  </script>
+
+  <!-- Module Sinh học 11 -->
+  <script>
+    window.SUBJECT_CONTENT.sinhhoc = {
+      topics: [
+        { id: 'all', name: 'Tất cả chủ đề' },
+        { id: 'quanghop', name: 'Quang hợp ở thực vật' },
+        { id: 'hohap', name: 'Hô hấp ở thực vật' },
+        { id: 'tuanhoan', name: 'Tuần hoàn & Dinh dưỡng' },
+        { id: 'miendich', name: 'Miễn dịch & Cân bằng nội môi' },
+      ],
+      exams: [
+        {
+          id: 'sinh-de1',
+          tabLabel: 'Đề Sinh 1',
+          badge: 'Sinh học 11 • Cơ bản – Thông hiểu',
+          title: 'Đề 1: Trao đổi chất và chuyển hóa năng lượng (Thực vật)',
+          subtitle: '6 câu trắc nghiệm • 1 câu Đúng–Sai • 1 câu tự luận',
+          durationMin: 45,
+          mcq: [
+            {
+              id: 's1-m1', topic: 'quanghop',
+              q: 'Phương trình tổng quát của quang hợp ở thực vật là:',
+              options: [
+                'C6H12O6 + 6O2 → 6CO2 + 6H2O + ATP',
+                '6CO2 + 6H2O → C6H12O6 + 6O2 (có ánh sáng và diệp lục)',
+                'C6H12O6 → 2C2H5OH + 2CO2',
+                '6CO2 + 12H2O → C6H12O6 + 6H2O + 6O2 (không cần ánh sáng)'
+              ],
+              answer: 1,
+              explain: 'Quang hợp dùng năng lượng ánh sáng nhờ sắc tố (diệp lục) chuyển hóa CO2 và H2O thành chất hữu cơ và giải phóng O2.'
+            },
+            {
+              id: 's1-m2', topic: 'quanghop',
+              q: 'Pha sáng của quang hợp diễn ra ở vị trí nào của lục lạp?',
+              options: ['Chất nền (stroma)', 'Màng thylakoid', 'Màng ngoài lục lạp', 'Tế bào chất'],
+              answer: 1,
+              explain: 'Hệ sắc tố và chuỗi truyền electron quang hợp nằm trên màng thylakoid; chu trình Calvin (pha tối) diễn ra ở stroma.'
+            },
+            {
+              id: 's1-m3', topic: 'hohap',
+              q: 'Hô hấp tế bào ở thực vật gồm các giai đoạn chính nào?',
+              options: [
+                'Đường phân → Chu trình Krebs → Chuỗi truyền electron hô hấp',
+                'Pha sáng → Pha tối → Lên men',
+                'Đường phân → Quang phân li nước → Calvin',
+                'Hoạt hóa glucose → Quang phosphoryl hóa'
+              ],
+              answer: 0,
+              explain: 'Hô hấp hiếu khí gồm đường phân (tế bào chất), chu trình Krebs (chất nền ti thể) và chuỗi truyền electron (màng trong ti thể).'
+            },
+            {
+              id: 's1-m4', topic: 'hohap',
+              q: 'Mục đích sinh học quan trọng nhất của hô hấp ở thực vật là:',
+              options: [
+                'Tạo O2 cung cấp cho khí quyển',
+                'Giải phóng năng lượng ATP cho các hoạt động sống và tạo khung carbon trung gian',
+                'Cố định CO2 thành tinh bột',
+                'Giảm nhiệt độ lá vào ban đêm'
+              ],
+              answer: 1,
+              explain: 'Hô hấp phân giải chất hữu cơ để tích lũy ATP và cung cấp sản phẩm trung gian cho sinh tổng hợp.'
+            },
+            {
+              id: 's1-m5', topic: 'tuanhoan',
+              q: 'Ở thực vật C3, sản phẩm cố định CO2 đầu tiên của chu trình Calvin là:',
+              options: ['OAA (4 carbon)', 'APG (3 carbon)', 'RuBP (5 carbon)', 'PEP (3 carbon)'],
+              answer: 1,
+              explain: 'Enzyme Rubisco gắn CO2 vào RiDP (RuBP, 5C) tạo hợp chất 6C kém bền, nhanh chóng tách thành 2 phân tử APG (3C).'
+            },
+            {
+              id: 's1-m6', topic: 'miendich',
+              q: 'Kháng nguyên là gì?',
+              options: [
+                'Protein do tế bào lympho B tiết ra để tiêu diệt vi khuẩn',
+                'Phân tử lạ có khả năng kích thích cơ thể tạo đáp ứng miễn dịch đặc hiệu',
+                'Enzyme phân giải thành tế bào vi khuẩn trong nước bọt',
+                'Tế bào thực bào ở mô liên kết'
+              ],
+              answer: 1,
+              explain: 'Kháng nguyên kích thích sinh kháng thể/miễn dịch đặc hiệu; kháng thể mới là sản phẩm bảo vệ do lympho B (tương bào) tiết ra.'
+            }
+          ],
+          tf: [
+            {
+              id: 's1-tf1', topic: 'quanghop',
+              stem: 'Khi so sánh quang hợp và hô hấp tế bào ở thực vật, nhận định nào sau đây đúng hay sai?',
+              items: [
+                { label: 'a', text: 'Quang hợp tích lũy năng lượng, còn hô hấp tế bào giải phóng năng lượng dưới dạng ATP.', answer: true },
+                { label: 'b', text: 'Cả hai quá trình đều chỉ xảy ra vào ban ngày.', answer: false },
+                { label: 'c', text: 'Khí O2 sinh ra từ quang hợp có thể được sử dụng cho hô hấp tế bào.', answer: true },
+                { label: 'd', text: 'Thực vật CAM đóng khí khổng vào ban ngày để hạn chế thoát hơi nước.', answer: true }
+              ],
+              explain: 'Hô hấp diễn ra 24/24 ở tế bào sống; thực vật CAM mở khí khổng ban đêm để nhận CO2 và đóng ban ngày.'
+            }
+          ],
+          essay: [
+            {
+              id: 's1-e1', topic: 'hohap', maxScore: 2,
+              q: 'Giải thích vì sao bảo quản nông sản thường gắn với việc hạ nhiệt độ, giảm nồng độ O2 hoặc tăng CO2 (trong giới hạn an toàn)?',
+              answerHtml: 'Hạ nhiệt độ, giảm O2 hoặc tăng CO2 làm ức chế cường độ hô hấp tế bào → giảm tiêu hao chất hữu cơ, hạn chế thối hỏng và kéo dài thời gian bảo quản.'
+            }
+          ]
+        },
+        {
+          id: 'sinh-de2',
+          tabLabel: 'Đề Sinh 2',
+          badge: 'Sinh học 11 • Vận dụng',
+          title: 'Đề 2: Tuần hoàn, Miễn dịch & Cân bằng nội môi',
+          subtitle: '4 câu trắc nghiệm • 1 câu tự luận',
+          durationMin: 30,
+          mcq: [
+            {
+              id: 's2-m1', topic: 'tuanhoan',
+              q: 'Đặc điểm giúp hệ tuần hoàn kín ưu việt hơn hệ tuần hoàn hở là:',
+              options: [
+                'Máu chảy qua xoang cơ thể trực tiếp tiếp xúc tế bào',
+                'Áp lực máu cao hơn, tốc độ máu chảy nhanh, điều phối máu tới các cơ quan hiệu quả',
+                'Không cần tim bơm máu',
+                'Chỉ có ở động vật không xương sống'
+              ],
+              answer: 1,
+              explain: 'Hệ tuần hoàn kín giữ máu lưu thông trong mạch kín nên áp lực và vận tốc cao hơn, đáp ứng tốt nhu cầu trao đổi chất.'
+            },
+            {
+              id: 's2-m2', topic: 'miendich',
+              q: 'Miễn dịch dịch thể chủ yếu gắn với hoạt động của:',
+              options: ['Tế bào lympho B và kháng thể', 'Tế bào hồng cầu', 'Tiểu cầu', 'Lớp biểu bì da'],
+              answer: 0,
+              explain: 'Miễn dịch dịch thể thực hiện thông qua kháng thể lưu hành trong dịch thể; miễn dịch tế bào gắn với lympho T độc.'
+            },
+            {
+              id: 's2-m3', topic: 'miendich',
+              q: 'Khi cơ thể bị mất nước do vận động mạnh, cơ chế cân bằng nội môi diễn ra như thế nào?',
+              options: [
+                'Tăng bài tiết nước tiểu, giảm tiết ADH',
+                'Kích thích trung khu điều hòa khát, tăng tiết ADH giúp thận tái hấp thu nước',
+                'Giảm nhịp tim và ngừng tiết mồ hôi vĩnh viễn',
+                'Tăng đào thải Na+ qua thận'
+              ],
+              answer: 1,
+              explain: 'Áp suất thẩm thấu máu tăng kích thích vùng dưới đồi gây khát và tăng tiết ADH để giữ nước.'
+            },
+            {
+              id: 's2-m4', topic: 'tuanhoan',
+              q: 'Nút xoang nhĩ được gọi là chủ nhịp của tim vì:',
+              options: [
+                'Nằm ở vách liên thất',
+                'Có khả năng tự phát xung điện nhịp nhàng, khởi phát mỗi chu kì tim',
+                'Chỉ dẫn truyền xung từ tâm thất lên tâm nhĩ',
+                'Nối trực tiếp với động mạch chủ'
+              ],
+              answer: 1,
+              explain: 'Hệ dẫn truyền tim bắt đầu từ nút xoang nhĩ → nút nhĩ thất → bó His → mạng Purkinje.'
+            }
+          ],
+          tf: [],
+          essay: [
+            {
+              id: 's2-e1', topic: 'miendich', maxScore: 2,
+              q: 'Trình bày ngắn gọn cơ chế tạo trí nhớ miễn dịch sau tiêm vaccine.',
+              answerHtml: 'Vaccine chứa kháng nguyên đã làm yếu/ bất hoạt kích thích lympho B, T biệt hóa thành tế bào nhớ. Khi gặp mầm bệnh thật lần sau, tế bào nhớ đáp ứng nhanh và mạnh hơn.'
+            }
+          ]
+        }
+      ],
+      flashcards: [
+        { id: 'sh-fc1', topic: 'quanghop', term: 'Quang phân li nước', hint: 'Nguồn O2 của quang hợp', def: 'Phản ứng phân li <code>H2O</code> nhờ năng lượng ánh sáng ở màng thylakoid, tạo <code>O2</code>, electron và <code>H+</code>.', example: '2H2O → 4H+ + 4e- + O2', tip: 'O2 thoát ra từ quang hợp có nguồn gốc từ H2O, không phải CO2.' },
+        { id: 'sh-fc2', topic: 'hohap', term: 'Hô hấp hiếu khí vs Lên men', hint: 'Hiệu suất ATP', def: 'Hô hấp hiếu khí oxy hóa hoàn toàn glucose (~30–32 ATP/phân tử tùy mô hình); lên men thiếu O2 nên hiệu suất thấp.', example: 'Lên men lactic ở cơ khi vận động gắng sức.', tip: 'Đau mỏi cơ sau chạy nhanh liên quan tích lũy lactate.' },
+        { id: 'sh-fc3', topic: 'tuanhoan', term: 'Chu kì tim', hint: 'Tâm nhĩ – Tâm thất – Nghỉ', def: 'Gồm pha co tâm nhĩ, pha co tâm thất và pha dãn chung; duy trì dòng máu một chiều nhờ hệ van tim.', example: 'Nhịp tim trung bình người trưởng thành ~75 lần/phút.', tip: 'Huyết áp tâm thu ứng với pha co tâm thất.' },
+        { id: 'sh-fc4', topic: 'miendich', term: 'Cân bằng nội môi', hint: 'Liên hệ ngược âm tính', def: 'Duy trì ổn định môi trường trong (pH, đường huyết, áp suất thẩm thấu, thân nhiệt) nhờ hệ thần kinh và nội tiết.', example: 'Điều hòa đường huyết nhờ insulin và glucagon.', tip: 'Liên hệ ngược âm tính giúp đưa chỉ số về mức cân bằng.' }
+      ],
+      mindmap: [
+        {
+          id: 'sh-mm1',
+          title: 'CHỦ ĐỀ 1 • CHUYỂN HÓA NĂNG LƯỢNG Ở THỰC VẬT',
+          subtitle: 'Quang hợp & Hô hấp tế bào',
+          badgeClass: 'bg-green-600 text-white',
+          branches: [
+            { title: 'Quang hợp', leaves: ['<b>Pha sáng:</b> Màng thylakoid, tạo ATP, NADPH, O2.', '<b>Pha tối (Calvin):</b> Stroma, cố định CO2 tạo chất hữu cơ.', '<b>Nhóm thực vật:</b> C3, C4, CAM (thích nghi khí hậu).'] },
+            { title: 'Hô hấp tế bào', leaves: ['<b>Vị trí:</b> Tế bào chất & ti thể.', '<b>Ý nghĩa:</b> Tạo ATP, nhiệt duy trì thân nhiệt, sản phẩm trung gian.'] }
+          ]
+        },
+        {
+          id: 'sh-mm2',
+          title: 'CHỦ ĐỀ 2 • VẬN CHUYỂN & MIỄN DỊCH',
+          subtitle: 'Tuần hoàn & Cân bằng nội môi',
+          badgeClass: 'bg-emerald-600 text-white',
+          branches: [
+            { title: 'Hệ tuần hoàn', leaves: ['<b>Hở vs Kín:</b> Áp lực và tốc độ máu.', '<b>Hệ dẫn truyền:</b> Nút xoang nhĩ → nút nhĩ thất → bó His → Purkinje.'] },
+            { title: 'Miễn dịch & Nội môi', leaves: ['<b>Không đặc hiệu:</b> Da, niêm mạc, thực bào, viêm.', '<b>Đặc hiệu:</b> Dịch thể (kháng thể) & tế bào (lympho T).'] }
+          ]
+        }
+      ],
+      summary: [
+        { title: 'Phân biệt nhanh C3 – C4 – CAM', body: '<ul><li><b>C3:</b> Sản phẩm đầu là APG (3C), phổ biến ở vùng ôn đới.</li><li><b>C4:</b> Có thêm chu trình cố định CO2 tạm thời tạo OAA (4C), giảm hô hấp sáng.</li><li><b>CAM:</b> Cố định CO2 ban đêm, thích nghi sa mạc/khô hạn.</li></ul>' },
+        { title: 'Bẫy trắc nghiệm Sinh 11 hay gặp', body: '<ul><li>Nhầm lẫn giữa <b>kháng nguyên</b> (gây đáp ứng) và <b>kháng thể</b> (protein bảo vệ).</li><li>Quên rằng <b>hô hấp tế bào</b> vẫn diễn ra ở thực vật cả ngày lẫn đêm.</li></ul>' }
+      ]
+    };
+  </script>
+
+  <!-- Module Vật lý 11 HK1 (từ vly html_3.txt) -->
+  <script>
+    (function () {
+      const LETTERS = ['A', 'B', 'C', 'D'];
+      const toMcq = (prefix, topic, arr) => arr.map(([code, q, opts, ansKey, explain, trap], idx) => ({
+        id: `${prefix}-${idx}`,
+        topic,
+        q: `(${code}) ${q}`,
+        options: opts,
+        answer: Math.max(0, LETTERS.indexOf(ansKey)),
+        explain: `${explain}${trap ? ' • Bẫy: ' + trap : ''}`
+      }));
+
+      const toTf = (prefix, topic, stem, rows, explain) => ({
+        id: prefix,
+        topic,
+        stem,
+        items: rows.map(([label, text, answer]) => ({ label, text, answer })),
+        explain
+      });
+
+      const toEssay = (prefix, topic, q, answerHtml, maxScore = 2) => ({
+        id: prefix,
+        topic,
+        maxScore,
+        q,
+        answerHtml
+      });
+
+      const b1Nb = [
+        ['I.1', 'Chu kì dao động là', ['A. thời gian chuyển động của vật.', 'B. thời gian vật thực hiện một dao động toàn phần.', 'C. số dao động toàn phần mà vật thực hiện được.', 'D. số dao động toàn phần mà vật thực hiện trong một giây.'], 'B', 'T = Δt / N; f = N / Δt.', 'D là tần số f.'],
+        ['I.2', 'Theo định nghĩa. Dao động điều hòa là', ['A. chuyển động mà trạng thái chuyển động của vật được lặp lại như cũ sau những khoảng thời gian bằng nhau.', 'B. chuyển động của một vật dưới tác dụng của một lực không đổi.', 'C. hình chiếu của chuyển động tròn đều lên một đường thẳng nằm trong mặt phẳng quỹ đạo.', 'D. chuyển động có phương trình mô tả bởi hình sin hoặc cosin theo thời gian.'], 'D', 'x = Acos(ωt + φ).', 'C là mô tả hình học; A là chuyển động tuần hoàn.'],
+        ['I.3', 'Đồ thị li độ theo thời gian của dao động điều hòa là một', ['A. đoạn thẳng', 'B. đường thẳng', 'C. đường hình sin', 'D. đường tròn.'], 'C', 'Hàm cos/sin cho đồ thị hình sin.', 'Đồ thị x-t không phải quỹ đạo.'],
+        ['I.4', 'Dao động tự do là dao động mà chu kì:', ['A. không phụ thuộc vào các đặc tính của hệ.', 'B. chỉ phụ thuộc vào các đặc tính của hệ không phụ thuộc vào các yếu tố bên ngoài.', 'C. chỉ phụ thuộc vào các đặc tính của hệ.', 'D. không phụ thuộc vào các yếu tố bên ngoài.'], 'B', 'Chu kì riêng chỉ phụ thuộc hệ (m, k hoặc l, g).', 'C/D thiếu ý đối lập.'],
+        ['I.5', 'Dao động là chuyển động có', ['A. giới hạn trong không gian lập đi lập lại nhiều lần quanh một VTCB.', 'B. trạng thái chuyển động được lập lại như cũ sau những khoảng thời gian bằng nhau.', 'C. lặp đi lặp lại nhiều lần có giới hạn trong không gian.', 'D. qua lại hai bên VTCB và không giới hạn không gian.'], 'A', 'Đặc trưng dao động cơ: có giới hạn quanh VTCB.', 'B là tuần hoàn.'],
+        ['I.6', 'Một vật dao động điều hòa với chu kì T thì tần số f của vật là [Lưu ý bản gốc: A ghi 1T bị lỗi gõ]', ['A. 1T (lỗi gốc: 1/T)', 'B. 2T', 'C. T/2', 'D. 2πT'], 'A', 'f = 1/T.', 'Bẫy lỗi in ấn ở bản gốc.'],
+        ['I.7', 'Một vật dao động điều hòa với chu kì T thì tần số góc ω của dao động là', ['A. ω = 2πT.', 'B. ω = πT.', 'C. ω = 2π/T.', 'D. ω = T/π.'], 'C', 'ω = 2π/T = 2πf.', 'Đảo T lên tử là sai.'],
+        ['I.8', 'Một vật dao động điều hòa với tần số f thì tần số góc ω của dao động là', ['A. ω = 2π/f.', 'B. ω = 2πf.', 'C. ω = f/2π.', 'D. ω = 1/f.'], 'B', 'ω = 2πf.', 'A nhầm chia f.'],
+        ['I.9', 'Độ lệch pha của 2 dao động có cùng chu kì được tính theo công thức', ['A. Δφ = 2π/T.', 'B. Δφ = 2πf.', 'C. Δφ = 2πΔt/T.', 'D. Δφ = 2πT/Δt'], 'C', 'Δφ = ωΔt = 2πΔt/T.', 'D đảo phân số.'],
+        ['I.10', 'Một vật dao động điều hòa với tần số góc ω, có pha ban đầu φ0. Pha dao động ở thời điểm t là', ['A. φ = 2π(ωt + φ0).', 'B. φ = ωt + φ0.', 'C. φ = ω + φ0t.', 'D. φ = ω + φ0/t.'], 'B', 'Pha tại thời điểm t là (ωt + φ0).', 'C, D sai vị trí t.'],
+        ['I.11', 'x = 2cos(5πt + π/3) cm. Biên độ và tần số góc là', ['A. A = 2 cm, ω = π/3 rad/s.', 'B. A = 2 cm, ω = 5 rad/s.', 'C. A = -2 cm, ω = 5π rad/s.', 'D. A = 2 cm, ω = 5π rad/s.'], 'D', 'A = 2 cm, ω = 5π rad/s.', 'C có biên độ âm.'],
+        ['I.12', 'x = 4cos(2πt + π/2). Tần số góc là', ['A. 2π.', 'B. π/2.', 'C. π.', 'D. 4.'], 'A', 'ω = 2π rad/s.', '4 là A.'],
+        ['I.13', 'Vận tốc cực đại của dao động điều hòa là', ['A. v_max = ωA (chuẩn gốc)', 'B. v_max = A/ω', 'C. v_max = ω²A', 'D. v_max = ωA²'], 'A', 'v_max = ωA.', 'Bẫy mũ ω² là của a_max.'],
+        ['I.14', 'Vận tốc tức thời luôn', ['A. sớm pha so với li độ.', 'B. cùng pha với li độ.', 'C. lệch pha π/2 so với li độ.', 'D. ngược pha với li độ.'], 'A', 'v sớm pha hơn x góc π/2.', 'a ngược pha x.'],
+        ['I.15', 'Biểu thức li độ theo thời gian t là', ['A. x = Acos(ωt + φ).', 'B. x = ωcos(tφ + A).', 'C. x = tcos(φA + ω).', 'D. x = φcos(Aω + t).'], 'A', 'x = Acos(ωt + φ).', 'B, C, D đảo tham số.'],
+        ['I.16', 'Thế năng của vật dao động điều hòa x = Acosωt tại thời điểm t là', ['A. mA²ω²cos²ωt (lỗi gốc)', 'B. mA²ω²sin²ωt', 'C. 1/2 mω²A²cos²ωt (chuẩn Wt)', 'D. 2mω²A²sin²ωt'], 'C', 'Wt = 1/2 kx² = 1/2 mω²A²cos²ωt.', 'Bẫy thiếu 1/2.'],
+        ['I.17', 'Vận tốc có biểu thức là', ['A. v = ωAcos(ωt + φ).', 'B. v = -ωAsin(ωt + φ).', 'C. v = -Asin(ωt + φ).', 'D. v = ωAsin(ωt + φ).'], 'B', 'v = x\'(t) = -ωAsin(ωt + φ).', 'Thiếu dấu trừ hoặc ω.'],
+        ['I.18', 'Động năng tại thời điểm t là', ['A. mA²ω²cos²ωt', 'B. 1/2 mω²A²sin²ωt (chuẩn Wđ)', 'C. mω²A²sin²ωt', 'D. 2mω²A²sin²ωt'], 'B', 'Wđ = 1/2 mv² = 1/2 mω²A²sin²ωt.', 'Bẫy thiếu 1/2.'],
+        ['I.19', 'Dao động tắt dần', ['A. luôn có hại.', 'B. có biên độ không đổi.', 'C. có biên độ giảm dần theo thời gian.', 'D. luôn có lợi.'], 'C', 'Ma sát/lực cản làm biên độ giảm dần.', 'A, D sai.'],
+        ['I.20', 'Hệ thức đúng giữa gia tốc a và li độ x là', ['A. a = -ω²x', 'B. a = ω²x', 'C. a = -ωx', 'D. a = ωx²'], 'A', 'a = -ω²x.', 'Bẫy thiếu dấu trừ.'],
+        ['I.21', 'Ba đại lượng không thay đổi theo thời gian là', ['A. Vận tốc, lực, năng lượng.', 'B. Biên độ, tần số, gia tốc.', 'C. Biên độ, tần số, năng lượng toàn phần.', 'D. Gia tốc, chu kì, lực.'], 'C', 'A, f (hoặc T), W không đổi.', 'v, a, F biến thiên.'],
+        ['I.22', 'Động năng của dao động điều hòa', ['A. Biến đổi theo hàm cosin', 'B. Biến đổi tuần hoàn với chu kì T', 'C. Luôn không đổi', 'D. Biến đổi tuần hoàn với chu kì T/2'], 'D', 'Wđ và Wt tuần hoàn với chu kì T/2.', 'Bẫy chu kì T.'],
+        ['I.23', 'Hiện tượng cộng hưởng chỉ xảy ra đối với dao động:', ['A. Cưỡng bức.', 'B. Điều hòa.', 'C. Tắt dần.', 'D. Riêng.'], 'A', 'Cần ngoại lực cưỡng bức có f = f0.', 'Bẫy dao động riêng.'],
+        ['I.24', 'Phát biểu đúng về dao động duy trì:', ['A. Làm mất lực cản.', 'B. Ngoại lực biến đổi điều hòa.', 'C. Ngoại lực cùng chiều bù đúng phần mất mát.', 'D. Kích thích lại sau khi tắt hẳn.'], 'C', 'Giữ biên độ không đổi, không đổi chu kì riêng.', 'B là cưỡng bức.'],
+        ['I.25', 'Khi xảy ra cộng hưởng thì vật dao động', ['A. với tần số bằng tần số dao động riêng.', 'B. nhỏ hơn tần số riêng.', 'C. lớn hơn tần số riêng.', 'D. không chịu ngoại lực.'], 'A', 'f_cb = f_0, biên độ cực đại.', 'B, C sai.']
+      ];
+
+      const b1Th = [
+        ['II.1', 'Độ dài quỹ đạo của dao động điều hòa là', ['A. A.', 'B. 2A', 'C. 4A', 'D. A/2.'], 'B', 'Quỹ đạo dài L = 2A.', '4A là quãng đường 1 chu kì.'],
+        ['II.2', 'T = 0,5π s, A = 2 cm. Vận tốc tại VTCB có độ lớn', ['A. 3 cm/s.', 'B. 4 cm/s.', 'C. 8 cm/s.', 'D. 0,5 cm/s.'], 'C', 'ω = 4 rad/s => v_max = 8 cm/s.', 'B quên nhân 2.'],
+        ['II.3', 'Biểu thức tính gia tốc dao động điều hòa (ω = 2 rad/s)', ['A. a = 4x', 'B. a = 4x²', 'C. a = -4x²', 'D. a = -4x'], 'D', 'a = -ω²x.', 'Bẫy x² và dấu +.'],
+        ['II.4', 'x = 2cos(4πt + π/3) cm. Li độ tại t = 1s là', ['A. 1 cm', 'B. -2 cm', 'C. 2 cm', 'D. -0,5 cm'], 'A', 'x = 2cos(4π + π/3) = 1 cm.', 'Kiểm tra cos(π/3).'],
+        ['II.5', 'Chuyển động từ VTCB ra biên là chuyển động', ['A. nhanh dần đều.', 'B. chậm dần đều.', 'C. nhanh dần.', 'D. chậm dần'], 'D', '|v| giảm dần về 0.', 'Không phải đều.'],
+        ['II.6', 'x = 2cos(4πt) cm. Li độ và vận tốc ở t = 0,25 s là', ['A. x = -1 cm; v = 4π cm/s.', 'B. x = -2 cm; v = 0 cm/s.', 'C. x = 1 cm; v = 4π cm/s.', 'D. x = 2 cm; v = 0 cm/s.'], 'B', 'cos(π) = -1 => x = -2 cm; v = 0.', 'D nhầm dấu.'],
+        ['II.7', 'A = 4 cm, T = 0,5s, t=0 qua VTCB theo chiều dương. Phương trình:', ['A. x = 4cos(4πt - π/2) cm', 'B. x = 4cos(4πt + π/2) cm', 'C. x = 4cos(2πt - π/2) cm', 'D. x = 4cos(4πt) cm'], 'A', 'ω = 4π, φ = -π/2.', 'Bẫy dấu φ.'],
+        ['II.8', 'Đọc trạng thái t = 0 (đối chiếu đồ thị gốc):', ['A. Qua A/2 chiều âm', 'B. Qua A/2 chiều dương', 'C. Biên dương', 'D. VTCB'], 'B', 'Xét dấu v = -ωAsinφ.', 'Đối chiếu hình gốc.'],
+        ['II.9', 'Chu kì tăng 2 lần thì năng lượng', ['A. Tăng 2 lần', 'B. Giảm 4 lần', 'C. Tăng 4 lần', 'D. Giảm 8 lần'], 'B', 'W ~ 1/T².', 'Bẫy tăng 4 lần.'],
+        ['II.10', 'A = 5 cm. Quãng đường trong 1 chu kì bằng', ['A. 20 m', 'B. 20 cm', 'C. 5 cm', 'D. 10 cm'], 'B', 'S = 4A = 20 cm.', 'A sai đơn vị.'],
+        ['II.11', 'ω = 2π rad/s. Tại x = 5 cm thì v = 10√3π cm/s. Biên độ là', ['A. 10 cm', 'B. 20 cm', 'C. 15 cm', 'D. 25 cm'], 'A', 'A = √(x² + v²/ω²) = 10 cm.', 'Lỗi gõ 10√3π ở gốc.'],
+        ['II.12', 'Khi qua vị trí cân bằng:', ['A. |v| cực đại, a = 0', 'B. v và a cực đại', 'C. v = 0, a cực đại', 'D. Cả hai bằng 0'], 'A', 'Tại x = 0: |v| = ωA, a = 0.', 'Bẫy đảo VTCB/biên.'],
+        ['II.13', 'A = 4 cm, ω = 2π rad/s. Qua VTCB chiều dương, v là', ['A. 2/π cm/s', 'B. 8π cm/s', 'C. 16π² cm/s', 'D. 8π² cm/s'], 'B', 'v = ωA = 8π cm/s.', 'C, D là gia tốc.'],
+        ['II.14', 'A = 10 cm, ω = π rad/s, π² = 10. Độ lớn gia tốc tại biên:', ['A. 10π cm/s²', 'B. 20 cm/s²', 'C. 100 cm/s', 'D. 1 m/s²'], 'D', 'a_max = ω²A = 1 m/s².', 'C sai đơn vị.'],
+        ['II.15', 'Thời gian ngắn nhất từ biên đến x = A/2:', ['A. T/6', 'B. T/4', 'C. T/8', 'D. T/12'], 'A', 'Góc quét π/3 => T/6.', 'Từ VTCB đến A/2 là T/12.'],
+        ['II.16', 'm = 0,2 kg, A = 8 cm, ω = 10π rad/s, π² = 10. Năng lượng:', ['A. 0,64 J', 'B. 3,2 J', 'C. 8 J', 'D. 1,28 J'], 'A', 'W = 0,5·0,2·100·0,08² = 0,64 J.', 'Đổi cm sang m.'],
+        ['II.17', 'Khi Wđ = 3Wt thì |x| bằng:', ['A. A/√2', 'B. A√3/2', 'C. A/2', 'D. A/3'], 'C', 'Wđ = 3Wt => |x| = A/2.', 'Bẫy tỉ số nghịch.'],
+        ['II.18', 'm = 0,2 kg, x = 4cos(5πt + π/3) cm. Wt ở t = 2s:', ['A. 0,1 J', 'B. 0,01 J', 'C. 0,2 J', 'D. 2,5 J'], 'B', 'Wt ≈ 0,01 J (π² ≈ 10).', 'Kiểm tra làm tròn.'],
+        ['II.19', 'm = 0,10 kg, x = 8cos(10t) (cm, s). Wđ_max là', ['A. 32 mJ', 'B. 16 mJ', 'C. 64 mJ', 'D. 28 mJ'], 'A', 'Wđ_max = 0,5·0,1·100·0,08² = 32 mJ.', 'Bẫy thiếu A².'],
+        ['II.20', 'Tần số riêng 4 Hz, ngoại lực f = F0cos(8t + π/3). Nhận định đúng:', ['A. Dao động cưỡng bức theo tần số ngoại lực', 'B. Cộng hưởng biên độ cực đại', 'C. Ngừng dao động', 'D. Tắt dần rất nhanh'], 'A', 'f_cb = f_ngoại lực.', 'Phân biệt ω và f.']
+      ];
+
+      const b2Mcq = [
+        ['B.1', 'Hệ thức đúng của sóng cơ là', ['A. v = λf', 'B. v = f/λ', 'C. v = λ/f', 'D. v = 2πfλ'], 'A', 'v = λf = λ/T.', ''],
+        ['B.2', 'Phát biểu SAI khi nói về quá trình truyền sóng?', ['A. Truyền dao động', 'B. Truyền năng lượng', 'C. Truyền pha', 'D. Truyền các phần tử vật chất'], 'D', 'Sóng không truyền vật chất.', ''],
+        ['B.3', 'Phát biểu KHÔNG đúng về sóng cơ?', ['A. T = T_nguồn', 'B. f = f_nguồn', 'C. Tốc độ sóng = tốc độ dao động phần tử', 'D. λ = vT'], 'C', 'v_sóng khác u\'(t).', ''],
+        ['B.4', 'Tốc độ truyền sóng phụ thuộc vào', ['A. năng lượng', 'B. tần số', 'C. môi trường truyền sóng', 'D. bước sóng'], 'C', 'Bản chất môi trường.', ''],
+        ['B.5', 'Biểu thức chu kì sóng là', ['A. v/λ', 'B. vλ', 'C. λ/v', 'D. 2πv/λ'], 'C', 'T = λ/v.', ''],
+        ['B.6', 'Phát biểu SAI:', ['A. λ là khoảng cùng pha gần nhất', 'B. (2k+1)λ/2 ngược pha', 'C. λ = vT', 'D. k(λ/2) luôn cùng pha'], 'D', 'k lẻ lần λ/2 ngược pha.', ''],
+        ['B.7', 'Phương trình sóng có dạng', ['A. x = Acos(ωt+φ)', 'B. u = Acosω(t - x/v)', 'C. u = Acos2π(t/T - x/λ)', 'D. u = Acosω(t/T + φ)'], 'C', '2π(t/T - x/λ).', ''],
+        ['B.8', 'f = 120 Hz, v = 60 m/s. Bước sóng λ:', ['A. 1,0 m', 'B. 2,0 m', 'C. 0,5 m', 'D. 0,25 m'], 'C', 'λ = 0,5 m.', ''],
+        ['B.9', 'v không đổi, f tăng 2 lần thì λ', ['A. tăng 2', 'B. tăng 1,5', 'C. không đổi', 'D. giảm 2'], 'D', 'λ tỉ lệ nghịch với f.', ''],
+        ['B.10', 'T = 2 s, v = 1 m/s. Ngược pha gần nhất:', ['A. 0,5 m', 'B. 1,0 m', 'C. 2,0 m', 'D. 2,5 m'], 'B', 'λ/2 = 1 m.', ''],
+        ['B.11', 'Phát biểu SAI về sóng ngắn?', ['A. Phản xạ tầng điện li', 'B. Không truyền được trong chân không', 'C. Phản xạ mặt đất', 'D. Mang năng lượng'], 'B', 'Sóng điện từ truyền được trong chân không.', ''],
+        ['B.12', 'Ánh sáng λ = 0,75 μm ứng với màu', ['A. Lục', 'B. Đỏ', 'C. Tím', 'D. Chàm'], 'B', 'Vùng đỏ.', ''],
+        ['B.13', 'Sóng điện từ 10^18 Hz là', ['A. tia X', 'B. hồng ngoại', 'C. viba', 'D. nhìn thấy'], 'A', 'Tia X.', ''],
+        ['B.14', 'Hai nguồn cùng pha, cực đại giao thoa:', ['A. (k+0,5)λ', 'B. (2k+1)λ/2', 'C. kλ', 'D. (2k+1)λ/4'], 'C', 'd2 - d1 = kλ.', ''],
+        ['B.15', 'Giao thoa ánh sáng chứng tỏ ánh sáng', ['A. sóng siêu âm', 'B. có tính chất sóng', 'C. sóng dọc', 'D. hạt'], 'B', 'Bằng chứng tính sóng.', ''],
+        ['H.1', 'u = 2cos(20πt - 2πx) cm => f', ['A. 15 Hz', 'B. 10 Hz', 'C. 5 Hz', 'D. 20 Hz'], 'B', 'f = 10 Hz.', ''],
+        ['H.2', 'u = 2cos(40πt - 2πx) mm => A', ['A. 2 mm', 'B. 4 mm', 'C. π mm', 'D. 40 mm'], 'A', 'A = 2 mm.', ''],
+        ['H.3', 'Đồ thị Hình 8.1: A và λ', ['A. 5 cm; 50 cm', 'B. 6 cm; 50 cm', 'C. 5 cm; 30 cm', 'D. 6 cm; 30 cm'], 'A', 'A = 5 cm, λ = 50 cm.', ''],
+        ['H.4', 'Ngược pha gần nhất 0,4 m => λ', ['A. 0,4 m', 'B. 0,8 m', 'C. 0,4 cm', 'D. 0,8 cm'], 'B', 'λ = 0,8 m.', ''],
+        ['H.5', 'u = 6cos(100πt - 4πx) cm. Cùng pha & ngược pha gần nhất:', ['A. 1,00 & 0,50 cm', 'B. 0,50 & 0,25 cm', 'C. 0,25 & 0,50 cm', 'D. 100 & 4 cm'], 'B', 'λ = 0,5 cm.', ''],
+        ['H.6', 'v = 120 m/s, ngược pha gần nhất 1,2 m => f', ['A. 220 Hz', 'B. 150 Hz', 'C. 100 Hz', 'D. 50 Hz'], 'D', 'f = 50 Hz.', ''],
+        ['H.7', 'u = Acos(4πt - 0,02πx) cm => v', ['A. 100 cm/s', 'B. 150 cm/s', 'C. 200 cm/s', 'D. 50 cm/s'], 'C', 'v = 200 cm/s.', ''],
+        ['H.8', 'Bước sóng tia hồng ngoại:', ['A. 7·10^-2 m', 'B. 7·10^-6 m', 'C. 7·10^-7 m', 'D. 7·10^-12 m'], 'B', '7·10^-6 m.', ''],
+        ['H.9', 'f = 100 Hz, 2 cực tiểu liên tiếp cách 4 mm => v', ['A. 0,2 m/s', 'B. 0,4 m/s', 'C. 0,6 m/s', 'D. 0,8 m/s'], 'D', 'v = 0,8 m/s.', ''],
+        ['H.10', 'S1S2 = 9,6 cm, f = 100 Hz, v = 1,2 m/s. Số cực đại:', ['A. 17', 'B. 14', 'C. 15', 'D. 8'], 'C', '15 cực đại.', ''],
+        ['H.11', 'Y-âng: a giảm 2, D tăng 2 => i', ['A. giảm 4', 'B. không đổi', 'C. tăng 2', 'D. tăng 4'], 'D', 'i tăng 4 lần.', ''],
+        ['H.12', 'Khoảng cách vân sáng bậc 3 đến bậc 7 cùng phía:', ['A. 3i', 'B. 4i', 'C. 5i', 'D. 10i'], 'B', '4i.', ''],
+        ['H.13', 'a = 5 mm, D = 2 m, 6 vân sáng liên tiếp 1,5 mm => λ', ['A. 0,625 μm', 'B. 0,71 μm', 'C. 0,75 μm', 'D. 0,69 μm'], 'C', '0,75 μm.', ''],
+        ['H.14', 'λ1 = 0,4 μm, λ2 = 0,6 μm. Sáng 3 của 1 trùng bậc mấy của 2?', ['A. 3', 'B. 5', 'C. 2', 'D. 4'], 'C', 'Bậc 2.', ''],
+        ['H.15', 'Dây 21 cm (1 cố định, 1 tự do), v = 2,8 m/s, 8 bụng => f', ['A. 40 Hz', 'B. 50 Hz', 'C. 60 Hz', 'D. 20 Hz'], 'B', '50 Hz.', ''],
+        ['VD.1', '2 đỉnh cách 8,5 m, T = 3 s => v', ['A. 2,8 m/s', 'B. 1,41 m/s', 'C. 25,5 m/s', 'D. 0,35 m/s'], 'A', '≈ 2,83 m/s.', ''],
+        ['VD.2', '80 giọt/phút, 4 gợn cách 13,5 cm => v', ['A. 6 cm/s', 'B. 45 cm/s', 'C. 350 cm/s', 'D. 60 cm/s'], 'A', '6 cm/s.', ''],
+        ['VD.3', 'v = 2 m/s, ngược pha gần nhất 40 cm => f', ['A. 0,4 Hz', 'B. 1,5 Hz', 'C. 2 Hz', 'D. 2,5 Hz'], 'D', '2,5 Hz.', ''],
+        ['VD.4', 'Y-âng: λ = 0,5 μm, a = 1 mm, D = 3 m, rộng 12,75 mm. Số vân sáng:', ['A. 8', 'B. 9', 'C. 12', 'D. 10'], 'B', '9 vân.', ''],
+        ['VD.5', 'a = 2 mm, D = 1,2 m, λ1 = 500 nm, λ2 = 660 nm. Trùng gần nhất:', ['A. 9,9 mm', 'B. 19,8 mm', 'C. 29,7 mm', 'D. 4,9 mm'], 'A', '9,9 mm.', ''],
+        ['VD.6', 'Ánh sáng trắng 0,4–0,76 μm, a = 1 mm, D = 1 m, x = 2 mm. Vân tối:', ['A. 0,6; 0,76 μm', 'B. 0,57; 0,6 μm', 'C. 0,4; 0,44 μm', 'D. 0,44; 0,57 μm'], 'D', '0,44 & 0,57 μm.', ''],
+        ['VD.7', 'Sóng dừng: B đến nút 3 là 5 cm => λ', ['A. 4 cm', 'B. 5 cm', 'C. 8 cm', 'D. 10 cm'], 'A', '4 cm.', ''],
+        ['VD.8', 'AB = 20 cm (2 nút), f = 20 Hz, v = 100 cm/s. Bụng & nút:', ['A. 8 bụng, 9 nút', 'B. 8 bụng, 8 nút', 'C. 7 bụng, 8 nút', 'D. 9 bụng, 8 nút'], 'A', '8 bụng, 9 nút.', ''],
+        ['VD.9', 'S1S2 = 10 cm, T = 0,2 s, v = 25 cm/s. Số cực đại:', ['A. 4', 'B. 3', 'C. 5', 'D. 7'], 'B', '3 cực đại.', ''],
+        ['VD.10', 'O1O2 = 8,5 cm, f = 25 Hz, v = 10 cm/s. Số gợn sóng:', ['A. 51', 'B. 31', 'C. 21', 'D. 43'], 'D', '43 gợn.', '']
+      ];
+
+      const b3Mcq = [
+        ['I.1', 'Tốc độ truyền sóng phụ thuộc môi trường', ['A. năng lượng', 'B. tần số', 'C. môi trường truyền sóng', 'D. bước sóng'], 'C', 'Bản chất môi trường.', ''],
+        ['I.2', 'Phương trình sóng chuẩn', ['A. x = Acos(ωt+φ)', 'B. u = Acosω(t - x/v)', 'C. u = Acos2π(t/T - x/λ)', 'D. u = Acosω(t/T + φ)'], 'C', '2π(t/T - x/λ).', ''],
+        ['I.3', 'f = 120 Hz, v = 60 m/s => λ', ['A. 1,0 m', 'B. 2,0 m', 'C. 0,5 m', 'D. 0,25 m'], 'C', '0,5 m.', ''],
+        ['I.4', 'Khoảng cách vân sáng bậc 4 đến 10 cùng phía', ['A. 6,5i', 'B. 6i', 'C. 10i', 'D. 4i'], 'B', '6i.', ''],
+        ['I.5', 'u = 4cos(240t - 80x) cm => v', ['A. 6 cm/s', 'B. 4,0 cm/s', 'C. 0,33 m/s', 'D. 3,0 cm/s'], 'D', '3,0 cm/s.', ''],
+        ['I.6', 'v = 200 m/s, λ = 4 m => T', ['A. 0,02 s', 'B. 50 s', 'C. 1,25 s', 'D. 0,2 s'], 'A', '0,02 s.', ''],
+        ['I.7', 'f = 100 Hz, 7 gợn lồi cách 3 cm => v', ['A. 50 cm/s', 'B. 50 m/s', 'C. 5 cm/s', 'D. 0,5 cm/s'], 'A', '50 cm/s.', ''],
+        ['I.8', 'Cách nhau 1 bước sóng dao động', ['A. ngược pha', 'B. cùng pha', 'C. lệch π/2', 'D. lệch π/4'], 'B', 'Cùng pha.', ''],
+        ['I.9', 'T = 2 s, v = 1 m/s => ngược pha gần nhất', ['A. 0,5 m', 'B. 1,0 m', 'C. 2,0 m', 'D. 2,5 m'], 'B', '1,0 m.', ''],
+        ['I.10', 'T = 2 s, v = 1 m/s => cùng pha gần nhất', ['A. 0,5 m', 'B. 1,0 m', 'C. 2,0 m', 'D. 2,5 m'], 'C', '2,0 m.', ''],
+        ['I.11', 'T = 10 s, v = 0,2 m/s => vuông pha gần nhất', ['A. 1 m', 'B. 1,5 m', 'C. 2 m', 'D. 0,5 m'], 'D', '0,5 m.', ''],
+        ['I.12', 'u = u0cos(20πt - πx/10) cm => v', ['A. 2 m/s', 'B. 4 m/s', 'C. 1 m/s', 'D. 3 m/s'], 'A', '2 m/s.', ''],
+        ['I.13', 'AB = 47 cm, λ = 3 cm, cùng pha. Số điểm đứng yên', ['A. 32', 'B. 30', 'C. 16', 'D. 15'], 'A', '32 điểm.', ''],
+        ['I.14', 'AB = 7 cm, ngược pha, f = 40 Hz, v = 60 cm/s. Số cực đại', ['A. 7', 'B. 8', 'C. 10', 'D. 9'], 'C', '10 điểm.', ''],
+        ['I.15', 'Giao thoa ánh sáng cần hai nguồn', ['A. đơn sắc', 'B. cùng màu', 'C. kết hợp', 'D. cùng cường độ'], 'C', 'Nguồn kết hợp.', ''],
+        ['I.16', 'Tăng cường lẫn nhau khi hiệu đường đi', ['A. (k-0,5)λ', 'B. 0', 'C. (k+0,25)λ', 'D. kλ'], 'D', 'd2 - d1 = kλ.', ''],
+        ['I.17', 'Vân tối khi hiệu pha', ['A. chẵn π/2', 'B. lẻ π/2', 'C. chẵn π', 'D. lẻ π'], 'D', 'Số lẻ lần π.', ''],
+        ['I.18', 'P sáng, Q tối cách 9 mm có 5 vân sáng. Vân tối 2 cách tâm', ['A. 0,5·10^-3 m', 'B. 5·10^-3 m', 'C. 3·10^-3 m', 'D. 0,3·10^-3 m'], 'C', '3 mm.', '']
+      ];
+
+      const b4Mcq = [
+        ['I.1', 'Thứ nguyên ω', ['A. A', 'B. rad/s', 'C. ωt+φ', 'D. T'], 'B', 'rad/s.', ''],
+        ['I.2', 'Đại lượng không âm', ['A. Pha', 'B. Pha ban đầu', 'C. Li độ', 'D. Biên độ'], 'D', 'A > 0.', ''],
+        ['I.3', 'x = 6cos(4πt) cm => A', ['A. 4 cm', 'B. 6 cm', 'C. -6 cm', 'D. 12 m'], 'B', '6 cm.', ''],
+        ['I.4', 'x = 5cos(2πt) cm => T', ['A. 1 s', 'B. 2 s', 'C. 0,5 s', 'D. 1,5 s'], 'A', '1 s.', ''],
+        ['I.5', 'Hình 1.3: Biên độ', ['A. -5 cm', 'B. 5 cm', 'C. 10 cm', 'D. -10 cm'], 'B', '5 cm.', ''],
+        ['I.6', 'Hình 1.3: Pha ban đầu', ['A. 0,5π', 'B. -0,5π', 'C. 0,25π', 'D. π'], 'B', '-0,5π rad.', ''],
+        ['I.7', 'Hình 1.3: Tần số', ['A. 0,2 Hz', 'B. 0,1 Hz', 'C. 5 Hz', 'D. 10 Hz'], 'B', '0,1 Hz.', ''],
+        ['I.8', '20 dao động / 20 s => f', ['A. 0,5 Hz', 'B. 0,05 Hz', 'C. 2 Hz', 'D. 1 Hz'], 'D', '1 Hz.', ''],
+        ['I.9', 'x = 5cos(8πt - π/4) cm => φ0', ['A. -π/4', 'B. π/4', 'C. 8π', 'D. 8πt - π/4'], 'A', '-π/4.', ''],
+        ['I.10', '(ωt + φ) là', ['A. biên độ', 'B. ω', 'C. pha dao động', 'D. chu kì'], 'C', 'Pha dao động.', ''],
+        ['I.11', 'x = Acos(20t), t = 2 s => pha', ['A. 10 rad', 'B. 40 rad', 'C. 5 rad', 'D. 20 rad'], 'B', '40 rad.', ''],
+        ['I.12', 'x = 6cos(4πt) cm => f', ['A. 6 Hz', 'B. 4 Hz', 'C. 2 Hz', 'D. 0,5 Hz'], 'C', '2 Hz.', ''],
+        ['I.13', 'x = 2cos(2πt - π/6) cm, t = 0,25 s => x', ['A. 1 cm', 'B. 1,5 cm', 'C. 0,5 cm', 'D. -1 cm'], 'A', '1 cm.', ''],
+        ['I.14', 'x = 3cos(πt + π/2), t = 1 s => pha', ['A. π', 'B. 2π', 'C. 1,5π', 'D. 0,5π'], 'C', '1,5π rad.', ''],
+        ['I.15', 'Đồ thị x-t (0,2 s nửa chu kì):', ['A. 4cos(5πt - π/2)', 'B. 8cos(10πt + π/2)', 'C. 4cos(5πt + π/2)', 'D. 8cos(10πt - π/2)'], 'A', 'T = 0,4 s.', ''],
+        ['I.16', 'Hình 1.3 (câu 16): Biên độ', ['A. -5 cm', 'B. 5 cm', 'C. 10 cm', 'D. -10 cm'], 'C', '10 cm.', ''],
+        ['I.17', 'Hình 1.3 (câu 17): Pha ban đầu', ['A. 0,5π', 'B. -0,5π', 'C. 0,25π', 'D. π'], 'B', '-0,5π rad.', ''],
+        ['I.18', 'Hình 1.3 (câu 18): Tần số', ['A. 0,2 Hz', 'B. 0,5 Hz', 'C. 1 Hz', 'D. 2 Hz'], 'B', '0,5 Hz.', '']
+      ];
+
+      window.SUBJECT_CONTENT.vatly = {
+        topics: [
+          { id: 'all', name: 'Tất cả chủ đề' },
+          { id: 'daodong', name: 'Dao động điều hòa' },
+          { id: 'songco', name: 'Sóng cơ & Giao thoa' },
+          { id: 'nangcao', name: 'Đồ thị & Nâng cao' }
+        ],
+        exams: [
+          {
+            id: 'ly-b1', tabLabel: 'Bài 1 (Dao động)', badge: 'Vật lý 11 HK1 • Bài 1',
+            title: 'Bài 1: Đề cương Dao động (NB + TH + VD)', subtitle: '25 NB • 20 TH • 8 bài tự luận', durationMin: 45,
+            mcq: [...toMcq('b1n', 'daodong', b1Nb), ...toMcq('b1t', 'daodong', b1Th)],
+            tf: [],
+            essay: [
+              ['1', 'Đồ thị (1) và (2) (Hình 1.6): Biên độ, T, f và độ lệch pha.', 'A ≈ 15 cm, T ≈ 60 ms = 0,06 s, f ≈ 16,67 Hz; (1) sớm pha (2) góc π/2.'],
+              ['2', 'Đồ thị x-t (A = 10 cm, đỉnh 1/6 s, đáy 11/12 s, t=0 ở 5 cm đi lên): T và phương trình.', 'T = 1,5 s; x = 10cos(4πt/3 - π/3) cm.'],
+              ['3', 'Hình 1.19 (v-t, W = 0,64 J): m, A, x tại t = 1,5 s.', 'v_max = 0,4 m/s, T = 4 s => m = 8 kg; A ≈ 0,255 m.'],
+              ['4', 'Hình 1P.1: A, T, ω, Δφ, x/v/a và năng lượng tại t = 0,06 s.', 'A1 = 8 cm, A2 = 6 cm.'],
+              ['5', 'A = 4 cm, f = 2 Hz, t=0 biên dương. Tìm v, a tại t = 1 s.', 'v = 0; a = -64π² cm/s².'],
+              ['6', 'a = 12π²cos(2πt + π/2) cm/s²: A, ω, T, f, x, v.', 'A = 12 cm, ω = 2π, T = 1 s; x = 12cos(2πt - π/2) cm.'],
+              ['7', 'Thời điểm Wđ = Wt và Wđ = 3Wt; tính x theo A, T.', '|x| = A/√2 và |x| = A/2.'],
+              ['8', 'm = 200 g, T = 2 s, A = 8 cm. Giao điểm Wđ = Wt trong 3 s.', '12 giao điểm.']
+            ].map(([n, q, sol]) => toEssay(`b1e-${n}`, 'daodong', `Bài ${n}: ${q}`, sol))
+          },
+          {
+            id: 'ly-b2', tabLabel: 'Bài 2 (Sóng cơ)', badge: 'Vật lý 11 HK1 • Bài 2',
+            title: 'Bài 2: Sóng cơ – Đề ôn', subtitle: '40 trắc nghiệm • 6 Đúng–Sai • 6 TLN', durationMin: 45,
+            mcq: toMcq('b2m', 'songco', b2Mcq),
+            tf: [
+              toTf('b2tf1', 'songco', 'Thuyền 24 dao động/40 s, cao 12 cm, tới bờ 10 m sau 5 s.', [['a', 'T = 0,6 s', false], ['b', 'v = 6 m/s', false], ['c', 'λ = 10/3 m', true], ['d', 'A = 12 cm', true]], 'T = 5/3 s; v = 2 m/s.'),
+              toTf('b2tf2', 'songco', 'u = 10cos(2πt + 0,01πx) cm.', [['a', 'T = 1 s', true], ['b', 'A = 10 m', false], ['c', 'λ = 2 m', true], ['d', 'u(50,4) = 10 cm', false]], 'A = 10 cm; λ = 200 cm.'),
+              toTf('b2tf3', 'songco', 'Đồ thị Hình 14.2.', [['a', 'λ = 50 cm', true], ['b', 'f = 1 Hz', true], ['c', 'v = 50 m/s', false], ['d', 'f\'=5 Hz => λ\'=25 cm', false]], 'v = 50 cm/s; λ\' = 10 cm.'),
+              toTf('b2tf4', 'songco', 'Dây A = 3,6 cm, f = 1 Hz, 6 m/6 s.', [['a', 'v = 1 m/s', true], ['b', 'λ = 1 m', true], ['c', 'φ0 = +π/2', false], ['d', 'uM(2,5;2) = 3,6 cm', false]], 'φ0 = -π/2; uM = 0.'),
+              toTf('b2tf5', 'songco', '12 dao động/20 s, cao 15 cm, 12 m/6 s.', [['a', 'T ≈ 1,7 s', true], ['b', 'v = 2 m/s', true], ['c', 'λ = 4 m', false], ['d', 'A = 15 m', false]], 'λ ≈ 3,3 m; A = 15 cm.'),
+              toTf('b2tf6', 'songco', 'u = 6cos(4πt - 0,02πx) cm.', [['a', 'A = 6 cm', true], ['b', 'λ = 100 cm', true], ['c', 'v = 200 cm/s', true], ['d', 'u(25,4) = 6 cm', false]], 'u = 0.')
+            ],
+            essay: [
+              toEssay('b2s1', 'songco', 'TLN 1: f = 100 Hz, 2 cực tiểu cách 4 mm. λ (mm)?', 'Đáp án: <b>8 mm</b> (λ = 2·4).', 1),
+              toEssay('b2s2', 'songco', 'TLN 2: v (m/s) theo dữ liệu TLN 1?', 'Đáp án: <b>0,8 m/s</b>.', 1),
+              toEssay('b2s3', 'songco', 'TLN 3: f = 10 Hz, v = 40 cm/s. λ (cm)?', 'Đáp án: <b>4 cm</b>.', 1),
+              toEssay('b2s4', 'songco', 'TLN 4: AB cùng pha có 2 điểm ngược pha giữa chúng (m)?', 'Đáp án: <b>0,08 m</b>.', 1),
+              toEssay('b2s5', 'songco', 'TLN 5: a = 5 mm, D = 2 m, 6 vân sáng 1,5 mm. i (mm)?', 'Đáp án: <b>0,3 mm</b>.', 1),
+              toEssay('b2s6', 'songco', 'TLN 6: λ (μm) theo TLN 5?', 'Đáp án: <b>0,75 μm</b>.', 1)
+            ]
+          },
+          {
+            id: 'ly-b3', tabLabel: 'Bài 3 (ĐỀ 02)', badge: 'Vật lý 11 HK1 • Bài 3',
+            title: 'Bài 3: Sóng cơ – ĐỀ 02', subtitle: '18 trắc nghiệm • 4 Đúng–Sai • 6 TLN', durationMin: 40,
+            mcq: toMcq('b3m', 'songco', b3Mcq),
+            tf: [
+              toTf('b3tf1', 'songco', 'M→O→N, v = 18 m/s, MN = 3 m, u0 = 5cos(4πt - π/6) cm.', [['a', 'f = 2 Hz', true], ['b', 'A = 5 cm', true], ['c', 'λ = 10 m', false], ['d', 'uM đúng', true]], 'λ = 9 m.'),
+              toTf('b3tf2', 'songco', 'AB = 100 cm, f = 20 Hz, v = 20 m/s, 2 nút đầu.', [['a', 'T = 0,05 s', true], ['b', 'λ = 1 cm', false], ['c', '5 nút', false], ['d', '2 bụng', true]], 'λ = 1 m.'),
+              toTf('b3tf3', 'songco', '2 đầu cố định, 5 bụng, f = 50 Hz, v = 16 m/s.', [['a', 'T = 0,02 s', true], ['b', 'λ = 800 cm', false], ['c', '5 nút', false], ['d', 'l = 0,8 m', true]], 'λ = 0,32 m; 6 nút.'),
+              toTf('b3tf4', 'songco', '9 lần/2 s, 2 đỉnh cách 24 cm.', [['a', 'T = 4,5 s', false], ['b', 'λ = 24 cm', true], ['c', 'f = 4,5 Hz', true], ['d', 'v = 108 cm/s', true]], 'T = 2/9 s.')
+            ],
+            essay: [
+              toEssay('b3s1', 'songco', 'TLN 1: λ (m)?', 'Đáp án: <b>0,5 m</b>.', 1),
+              toEssay('b3s2', 'songco', 'TLN 2: v (m/s)?', 'Đáp án: <b>50 m/s</b>.', 1),
+              toEssay('b3s3', 'songco', 'TLN 3: λ (m)?', 'Đáp án: <b>0,2 m</b>.', 1),
+              toEssay('b3s4', 'songco', 'TLN 4: v (m/s)?', 'Đáp án: <b>0,4 m/s</b>.', 1),
+              toEssay('b3s5', 'songco', 'TLN 5: Số cực đại trên AB?', 'Đáp án: <b>7</b>.', 1),
+              toEssay('b3s6', 'songco', 'TLN 6: Số điểm đứng yên trên AB?', 'Đáp án: <b>6</b>.', 1)
+            ]
+          },
+          {
+            id: 'ly-b4', tabLabel: 'Bài 4 (Đề 1)', badge: 'Vật lý 11 HK1 • Bài 4',
+            title: 'Bài 4: Đề 1 – Dao động', subtitle: '18 trắc nghiệm • 4 Đúng–Sai • 4 TLN', durationMin: 35,
+            mcq: toMcq('b4m', 'daodong', b4Mcq),
+            tf: [
+              toTf('b4tf1', 'daodong', 'Đồ thị x-t (A = 10 cm, T/2 = 1 s).', [['a', 'A = 10 cm', true], ['b', 'T = 1 s', false], ['c', 'φ0 = 0,5 rad', false], ['d', 't = 1,5 s ở biên', true]], 'T = 2 s.'),
+              toTf('b4tf2', 'daodong', 'x = 5cos(10πt) cm.', [['a', 'φ0 = 10π', false], ['b', 'f = 5 Hz', true], ['c', 't=0,075s => 3π/4', true], ['d', 'x = -2,5√2 cm', true]], 'φ0 = 0.'),
+              toTf('b4tf3', 'daodong', 'Đồ thị x1, x2.', [['a', 'A1 = 20 cm', true], ['b', 'T2 = 0,8 s', true], ['c', 'φ1 = 0,5', false], ['d', 'Δφ = π', false]], 'Δφ = 0,5π.'),
+              toTf('b4tf4', 'daodong', 'Phát biểu dao động điều hòa.', [['a', 'T đúng', true], ['b', 'φ0 mọi thời điểm', false], ['c', 'Đồ thị hình sin', true], ['d', 'A,T,f,ω cố định', true]], 'φ0 chỉ tại t = 0.')
+            ],
+            essay: [
+              toEssay('b4s1', 'daodong', 'TLN 1: 90 nhịp/phút => f (Hz)?', 'Đáp án: <b>1,5 Hz</b>.', 1),
+              toEssay('b4s2', 'daodong', 'TLN 2: T = 120 ms => f (Hz)?', 'Đáp án: <b>8,33 Hz</b>.', 1),
+              toEssay('b4s3', 'daodong', 'TLN 3: Pha tại t = 4 s (rad)?', 'Đáp án: <b>4,71 rad</b>.', 1),
+              toEssay('b4s4', 'daodong', 'TLN 4: x tại t = 1/3 s (cm)?', 'Đáp án: <b>3 cm</b>.', 1)
+            ]
+          },
+          {
+            id: 'ly-b5', tabLabel: 'Bài 5 (ĐẠT)', badge: 'Vật lý 11 HK1 • Bài 5',
+            title: 'Bài 5: Nâng cao – ĐẠT (Bài 1–11)', subtitle: '11 bài tập đồ thị & năng lượng', durationMin: 45,
+            mcq: [],
+            tf: [],
+            essay: [
+              ['1', 'm = 1 kg, k = 50 N/m, v = 0,2 m/s, a = -√3 m/s². Tính W.', 'W = 0,05 J.'],
+              ['2', 'm = 0,2 kg, k = 20 N/m, v_tb = 160/π cm/s. Tính W.', 'A = 8 cm => W = 0,064 J.'],
+              ['3', 'k = 100 N/m, Wđ1 = 0,01 J tại x1 = 1 cm. Tìm x2 khi Wđ2 = 0,005 J.', 'W = 0,015 J.'],
+              ['4', 'k = 20 N/m, T = 2 s. Tìm Wđ khi x = 3π cm.', 'Wđ ≈ 0,03 J.'],
+              ['5', 'T = 2 s, t = 0 có Wđ = Wt lần 1. Sau bao lâu lần 2?', 'Δt = T/4 = 0,5 s.'],
+              ['6', 'Hình 7.5 (Wđ - t, m = 0,4 kg): Phương trình dao động.', 'x = 5cos(2πt - π/3) cm.'],
+              ['7', 'Đồ thị Wđ - t (W = 2 J): Tìm t0 khi Wđ0 = 1,6 J.', 't0 ≈ 0,648 s.'],
+              ['8', 'Đồ thị Wđ - t (m = 200 g): Phương trình dao động.', 'ω = 4π rad/s.'],
+              ['9', 'Đồ thị (a - v): S_min trong 2,5 s?', 'S_min = 27 cm.'],
+              ['10', 'Đồ thị (v - t): Phương trình x(t).', 'v_max = 8 cm/s, ω = 65π/6 rad/s.'],
+              ['11', 'Đồ thị (a - t): Phương trình v(t).', 'v = 30πcos(5πt/6 + π/3) cm/s.']
+            ].map(([n, q, sol]) => toEssay(`b5e-${n}`, 'nangcao', `Bài ${n}: ${q}`, sol))
+          }
+        ],
+        flashcards: [
+          { id: 'vl-fc1', topic: 'daodong', term: 'Chu kì & Tần số', hint: 'T = 1/f', def: '<code>ω = 2πf = 2π/T</code>; <code>v_max = ωA</code>; <code>a_max = ω²A</code>.', example: 'Wđ và Wt tuần hoàn với chu kì T/2.', tip: 'a luôn ngược pha x.' },
+          { id: 'vl-fc2', topic: 'songco', term: 'Hệ thức sóng', hint: 'v = λf', def: '<code>u = Acos2π(t/T - x/λ)</code>. Sóng không truyền vật chất.', example: 'Hai điểm cách nhau λ cùng pha.', tip: 'Tốc độ sóng phụ thuộc môi trường.' },
+          { id: 'vl-fc3', topic: 'songco', term: 'Giao thoa Y-âng', hint: 'i = λD/a', def: 'Vân sáng: <code>x = ki</code>; Vân tối: <code>x = (k + 0,5)i</code>.', example: 'Khoảng cách sáng bậc 3 đến bậc 7 cùng phía là 4i.', tip: 'Đổi mm, μm, nm thống nhất.' }
+        ],
+        mindmap: [
+          {
+            id: 'vl-mm1', title: 'DAO ĐỘNG ĐIỀU HÒA', subtitle: 'Bài 1 • Bài 4 • Bài 5', badgeClass: 'bg-amber-500 text-slate-950',
+            branches: [
+              { title: 'Phương trình & Pha', leaves: ['<b>Li độ:</b> x = Acos(ωt + φ).', '<b>Vận tốc:</b> sớm pha π/2 so với x.', '<b>Gia tốc:</b> ngược pha x.'] },
+              { title: 'Năng lượng & Cộng hưởng', leaves: ['<b>Cơ năng:</b> W = 1/2 mω²A².', '<b>Cộng hưởng:</b> f = f0, biên độ cực đại.'] }
+            ]
+          },
+          {
+            id: 'vl-mm2', title: 'SÓNG CƠ & GIAO THOA', subtitle: 'Bài 2 • Bài 3', badgeClass: 'bg-orange-600 text-white',
+            branches: [
+              { title: 'Truyền sóng', leaves: ['<b>Công thức:</b> v = λf = λ/T.', '<b>Lệch pha:</b> Δφ = 2πd/λ.'] },
+              { title: 'Giao thoa & Sóng dừng', leaves: ['<b>Cực đại:</b> d2 - d1 = kλ.', '<b>Sóng dừng:</b> bụng cách nút λ/4.'] }
+            ]
+          }
+        ],
+        summary: [
+          { title: 'Ghi chú từ bộ đề gốc', body: '<ul><li>Một số câu đồ thị ở Bài 1/Bài 4/Bài 5 cần đối chiếu hình gốc khi in.</li><li>Chú ý đổi đơn vị (cm ↔ m, ms ↔ s) trước khi bấm chấm.</li></ul>' }
+        ]
+      };
+    })();
+  </script>
+
+  <!-- App core (hoàn thiện phần bị cắt trong file gốc + hỗ trợ Vật lý & Sinh học) -->
+  <script>
+    (function () {
+      'use strict';
+      const STORAGE_KEY = 'studyhub7_v1';
+      const TF_POINTS = [0, 0.1, 0.25, 0.5, 1.0];
+      const LETTERS = ['A', 'B', 'C', 'D'];
+
+      const defaultState = () => ({
+        theme: 'light',
+        subjectId: 'vatly',
+        view: 'subject',
+        subTab: 'quiz',
+        examIdx: 0,
+        topic: 'all',
+        instant: true,
+        answers: {},
+        fcStatus: {},
+        notes: {},
+        bestScores: {},
+      });
+
+      function loadState() {
+        try {
+          return { ...defaultState(), ...(JSON.parse(localStorage.getItem(STORAGE_KEY)) || {}) };
+        } catch {
+          return defaultState();
+        }
+      }
+
+      let state = loadState();
+      let fcIndex = 0;
+      let fcFlipped = false;
+      let timerSec = 45 * 60;
+      let timerId = null;
+
+      const saveState = () => {
+        try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch {}
+      };
+
+      const toast = (msg) => {
+        const el = document.getElementById('toast');
+        if (!el) return;
+        el.textContent = msg;
+        el.classList.remove('hidden');
+        clearTimeout(toast._t);
+        toast._t = setTimeout(() => el.classList.add('hidden'), 2600);
+      };
+
+      const applyTheme = () => {
+        document.documentElement.classList.toggle('dark', state.theme === 'dark');
+        const label = state.theme === 'dark' ? '☀️ Giao diện sáng' : '🌙 Giao diện tối';
+        const d = document.getElementById('btn-theme-desktop');
+        const m = document.getElementById('btn-theme-mobile');
+        if (d) d.textContent = label;
+        if (m) m.textContent = state.theme === 'dark' ? '☀️' : '🌙';
+      };
+
+      const getSubject = (id) => window.SUBJECTS.find((s) => s.id === id) || window.SUBJECTS[0];
+
+      const getSubjectData = (id) => {
+        if (window.SUBJECT_CONTENT[id]) return window.SUBJECT_CONTENT[id];
+        if (id === 'tin' && window.EXAMS) {
+          return {
+            topics: window.TOPICS || [{ id: 'all', name: 'Tất cả chủ đề' }],
+            exams: window.EXAMS,
+            flashcards: window.FLASHCARDS || [],
+            mindmap: window.MINDMAP || [],
+            summary: [{ title: 'Tin học 11 HK1', body: '<p>Đã có sẵn 5 đề thi, Flashcard và Sơ đồ tư duy trong trang.</p>' }],
+          };
+        }
+        return null;
+      };
+
+      const renderSubjectNav = () => {
+        const side = document.getElementById('sidebar-subjects');
+        const drawer = document.getElementById('drawer-subjects');
+        const strip = document.getElementById('mobile-subject-strip');
+
+        const navHtml = window.SUBJECTS.map((s) => {
+          const active = state.view === 'subject' && state.subjectId === s.id;
+          const isReady = Boolean(window.SUBJECT_CONTENT[s.id]) || (s.id === 'tin' && Boolean(window.EXAMS));
+          return `<button type="button" data-subject="${s.id}" class="w-full flex items-center justify-between px-3 py-2 rounded-xl text-sm font-semibold transition ${active ? s.activeBtn : 'hover:bg-slate-100 dark:hover:bg-slate-800'}">
+            <span class="flex items-center gap-2.5 truncate"><span>${s.icon}</span><span class="truncate">${s.name}</span></span>
+            ${isReady ? '<span class="text-[10px] px-1.5 py-0.5 rounded bg-black/10 dark:bg-white/10">Ready</span>' : ''}
+          </button>`;
+        }).join('');
+
+        if (side) side.innerHTML = navHtml;
+        if (drawer) drawer.innerHTML = navHtml;
+
+        if (strip) {
+          strip.innerHTML = window.SUBJECTS.map((s) => {
+            const active = state.view === 'subject' && state.subjectId === s.id;
+            return `<button type="button" data-subject="${s.id}" class="shrink-0 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-bold border transition ${active ? s.activeBtn + ' border-transparent' : s.badgeBg}">
+              <span>${s.icon}</span><span>${s.short}</span>
+            </button>`;
+          }).join('');
+        }
+      };
+
+      const computeExamScore = (exam) => {
+        let mcqCorrect = 0;
+        (exam.mcq || []).forEach((q) => {
+          if (state.answers[q.id] === q.answer) mcqCorrect++;
+        });
+        const mcqScore = +(mcqCorrect * 0.25).toFixed(2);
+
+        let tfScore = 0;
+        (exam.tf || []).forEach((q) => {
+          const ans = state.answers[q.id] || {};
+          let match = 0;
+          (q.items || []).forEach((it) => {
+            if (ans[it.label] === it.answer) match++;
+          });
+          tfScore += TF_POINTS[match] || 0;
+        });
+        tfScore = +tfScore.toFixed(2);
+
+        let essayScore = 0;
+        (exam.essay || []).forEach((q) => {
+          if (state.answers[q.id + '_checked']) essayScore += q.maxScore || 1;
+        });
+        essayScore = +essayScore.toFixed(2);
+
+        const maxScore = +((exam.mcq || []).length * 0.25 + (exam.tf || []).length * 1.0 + (exam.essay || []).reduce((a, b) => a + (b.maxScore || 1), 0)).toFixed(2);
+        return { total: +(mcqScore + tfScore + essayScore).toFixed(2), maxScore, mcqScore, tfScore, essayScore };
+      };
+
+      const renderHome = () => {
+        document.getElementById('topbar-title').textContent = 'Tổng quan 7 môn học';
+        document.getElementById('topbar-subtitle').textContent = 'Chọn môn để luyện đề, lật Flashcard hoặc xem Sơ đồ tư duy';
+        document.getElementById('header-quiz-controls').classList.add('hidden');
+
+        const cards = window.SUBJECTS.map((s) => {
+          const data = getSubjectData(s.id);
+          const examCount = data?.exams?.length || 0;
+          const fcCount = data?.flashcards?.length || 0;
+          return `<div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-4 shadow-sm flex flex-col justify-between gap-3">
+            <div>
+              <div class="flex items-center justify-between gap-2 mb-2">
+                <span class="w-10 h-10 rounded-xl bg-gradient-to-br ${s.gradient} text-white flex items-center justify-center text-lg">${s.icon}</span>
+                <span class="text-[11px] font-bold px-2 py-0.5 rounded-full border ${s.badgeBg}">${examCount ? examCount + ' đề' : 'Chờ nội dung'}</span>
+              </div>
+              <h3 class="font-extrabold text-base">${s.name}</h3>
+              <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">${s.desc}</p>
+            </div>
+            <div class="flex items-center justify-between pt-2 border-t border-slate-100 dark:border-slate-800">
+              <span class="text-[11px] text-slate-500">${fcCount} flashcard</span>
+              <button type="button" data-subject="${s.id}" class="text-xs font-bold px-3 py-1.5 rounded-lg bg-[#0f3d5e] text-white hover:opacity-90">Vào học →</button>
+            </div>
+          </div>`;
+        }).join('');
+
+        document.getElementById('main-content').innerHTML = `<div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">${cards}</div>`;
+      };
+
+      const renderSubject = () => {
+        const subj = getSubject(state.subjectId);
+        const data = getSubjectData(state.subjectId);
+        document.getElementById('topbar-title').textContent = `${subj.icon} ${subj.name}`;
+        document.getElementById('topbar-subtitle').textContent = subj.desc;
+        document.getElementById('header-quiz-controls').classList.toggle('hidden', state.subTab !== 'quiz');
+        document.getElementById('header-quiz-controls').classList.toggle('flex', state.subTab === 'quiz');
+
+        const tabs = [
+          { id: 'quiz', label: '📝 Luyện đề' },
+          { id: 'flashcard', label: '🗂 Flashcard' },
+          { id: 'mindmap', label: '🧠 Sơ đồ tư duy' },
+          { id: 'summary', label: '📌 Tóm tắt' },
+          { id: 'notes', label: '📒 Ghi chú' },
+        ];
+
+        const tabBar = `<div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar mb-4">
+          ${tabs.map((t) => `<button type="button" data-subtab="${t.id}" class="shrink-0 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold transition ${state.subTab === t.id ? subj.activeBtn : 'bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800'}">${t.label}</button>`).join('')}
+        </div>`;
+
+        if (!data && state.subTab !== 'notes') {
+          document.getElementById('main-content').innerHTML = tabBar + `<div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-8 text-center">
+            <div class="text-3xl mb-2">${subj.icon}</div>
+            <div class="font-extrabold text-lg">Môn ${subj.name} đang chờ cập nhật ngân hàng đề</div>
+            <p class="text-sm text-slate-500 mt-1">Bạn vẫn có thể mở tab <b>Ghi chú</b> để lưu công thức hoặc dùng <b>Vật lý</b> / <b>Sinh học</b> ngay.</p>
+          </div>`;
+          return;
+        }
+
+        let body = '';
+        if (state.subTab === 'quiz') {
+          const exams = data.exams || [];
+          if (state.examIdx >= exams.length) state.examIdx = 0;
+          const exam = exams[state.examIdx];
+          const score = computeExamScore(exam);
+
+          const examPicker = `<div class="flex flex-wrap items-center justify-between gap-2 mb-4 bg-white dark:bg-slate-900 p-3 rounded-2xl border border-slate-200 dark:border-slate-800">
+            <div class="flex flex-wrap gap-1.5">
+              ${exams.map((ex, i) => `<button type="button" data-exam="${i}" class="px-3 py-1.5 rounded-xl text-xs font-bold ${i === state.examIdx ? subj.activeBtn : 'bg-slate-100 dark:bg-slate-800'}">${ex.tabLabel}</button>`).join('')}
+            </div>
+            <div class="flex items-center gap-2 text-xs">
+              <label class="inline-flex items-center gap-1.5 cursor-pointer font-semibold">
+                <input id="toggle-instant" type="checkbox" ${state.instant ? 'checked' : ''} class="accent-teal-600">
+                <span>Chấm ngay</span>
+              </label>
+              <button id="btn-reset-answers" type="button" class="px-2.5 py-1 rounded-lg bg-rose-50 text-rose-700 dark:bg-rose-950/60 dark:text-rose-300 font-semibold">Làm lại</button>
+            </div>
+          </div>`;
+
+          const mcqHtml = (exam.mcq || []).map((q, idx) => {
+            const chosen = state.answers[q.id];
+            const showResult = state.instant && chosen !== undefined;
+            return `<div class="content-body bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-4 space-y-2.5">
+              <div class="text-xs font-bold text-slate-400">Câu ${idx + 1} • Trắc nghiệm</div>
+              <div class="font-semibold text-sm sm:text-base">${q.q}</div>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                ${q.options.map((opt, oi) => {
+                  let cls = 'bg-slate-50 dark:bg-slate-800/70 border-slate-200 dark:border-slate-700';
+                  if (chosen === oi) cls = 'bg-sky-50 dark:bg-sky-950/60 border-sky-500 font-semibold';
+                  if (showResult && oi === q.answer) cls = 'bg-emerald-50 dark:bg-emerald-950/60 border-emerald-500 text-emerald-900 dark:text-emerald-200 font-bold';
+                  if (showResult && chosen === oi && oi !== q.answer) cls = 'bg-rose-50 dark:bg-rose-950/60 border-rose-500 text-rose-900 dark:text-rose-200';
+                  return `<button type="button" data-mcq="${q.id}" data-opt="${oi}" class="text-left px-3.5 py-2.5 rounded-xl border text-sm transition ${cls}"><b>${LETTERS[oi]}.</b> ${opt}</button>`;
+                }).join('')}
+              </div>
+              ${showResult ? `<div class="text-xs bg-teal-50 dark:bg-teal-950/40 border border-teal-200 dark:border-teal-800 rounded-xl p-3"><b>Giải thích:</b> ${q.explain}</div>` : ''}
+            </div>`;
+          }).join('');
+
+          const tfHtml = (exam.tf || []).map((q, idx) => {
+            const ans = state.answers[q.id] || {};
+            return `<div class="content-body bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-4 space-y-3">
+              <div class="text-xs font-bold text-slate-400">Câu Đúng–Sai ${idx + 1}</div>
+              <div class="font-semibold text-sm">${q.stem}</div>
+              <div class="space-y-2">
+                ${q.items.map((it) => {
+                  const val = ans[it.label];
+                  const show = state.instant && val !== undefined;
+                  return `<div class="flex flex-wrap items-center justify-between gap-2 p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/60 text-sm">
+                    <span class="flex-1"><b>${it.label})</b> ${it.text}</span>
+                    <div class="flex items-center gap-1.5 shrink-0">
+                      <button type="button" data-tf="${q.id}" data-label="${it.label}" data-val="true" class="px-2.5 py-1 rounded-lg text-xs font-bold border ${val === true ? 'bg-emerald-600 text-white border-emerald-600' : 'border-slate-300 dark:border-slate-600'}">Đúng</button>
+                      <button type="button" data-tf="${q.id}" data-label="${it.label}" data-val="false" class="px-2.5 py-1 rounded-lg text-xs font-bold border ${val === false ? 'bg-rose-600 text-white border-rose-600' : 'border-slate-300 dark:border-slate-600'}">Sai</button>
+                      ${show ? `<span class="text-xs font-bold ${val === it.answer ? 'text-emerald-600' : 'text-rose-600'}">${val === it.answer ? '✓' : '✕'}</span>` : ''}
+                    </div>
+                  </div>`;
+                }).join('')}
+              </div>
+              ${state.instant ? `<div class="text-xs text-slate-600 dark:text-slate-300 bg-slate-100 dark:bg-slate-800 rounded-xl p-3">${q.explain}</div>` : ''}
+            </div>`;
+          }).join('');
+
+          const essayHtml = (exam.essay || []).map((q, idx) => {
+            const checked = !!state.answers[q.id + '_checked'];
+            return `<div class="content-body bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-4 space-y-2.5">
+              <div class="flex items-center justify-between"><span class="text-xs font-bold text-slate-400">Tự luận / TLN ${idx + 1}</span><span class="text-xs font-bold text-teal-700 dark:text-teal-300">${q.maxScore || 1}đ</span></div>
+              <div class="font-semibold text-sm">${q.q}</div>
+              <details class="rounded-xl bg-slate-50 dark:bg-slate-800/70 p-3 text-sm">
+                <summary class="cursor-pointer font-bold text-[#0f3d5e] dark:text-teal-300">Xem gợi ý đáp án</summary>
+                <div class="mt-2">${q.answerHtml}</div>
+              </details>
+              <label class="inline-flex items-center gap-2 text-xs font-semibold cursor-pointer">
+                <input type="checkbox" data-essay="${q.id}" ${checked ? 'checked' : ''} class="accent-emerald-600">
+                <span>Tự đánh giá đạt trọn điểm câu này</span>
+              </label>
+            </div>`;
+          }).join('');
+
+          body = `${examPicker}
+            <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-4 mb-4 flex flex-wrap items-center justify-between gap-3">
+              <div>
+                <span class="text-[11px] font-bold px-2 py-0.5 rounded-full border ${subj.badgeBg}">${exam.badge}</span>
+                <h2 class="text-lg font-extrabold mt-1">${exam.title}</h2>
+                <p class="text-xs text-slate-500">${exam.subtitle}</p>
+              </div>
+              <div class="bg-gradient-to-br from-[#0f3d5e] to-teal-600 text-white rounded-xl px-4 py-2.5 text-right">
+                <div class="text-[11px] uppercase opacity-80">Điểm tạm tính</div>
+                <div class="text-2xl font-extrabold">${score.total} <span class="text-xs font-normal">/ ${score.maxScore}</span></div>
+              </div>
+            </div>
+            <div class="space-y-4">${mcqHtml}${tfHtml}${essayHtml}</div>`;
+        } else if (state.subTab === 'flashcard') {
+          const cards = data.flashcards || [];
+          if (!cards.length) {
+            body = '<div class="bg-white dark:bg-slate-900 rounded-2xl p-6 text-center text-sm text-slate-500">Chưa có flashcard cho môn này.</div>';
+          } else {
+            if (fcIndex >= cards.length) fcIndex = 0;
+            const c = cards[fcIndex];
+            const status = state.fcStatus[c.id];
+            body = `<div class="max-w-2xl mx-auto space-y-4">
+              <div class="flex items-center justify-between text-xs font-bold text-slate-500">
+                <span>Thẻ ${fcIndex + 1} / ${cards.length}</span>
+                <span>${status === 'known' ? '✅ Đã thuộc' : status === 'review' ? '↻ Cần ôn lại' : 'Chưa đánh giá'}</span>
+              </div>
+              <div id="fc-scene" class="fc-scene">
+                <div class="fc-card ${fcFlipped ? 'is-flipped' : ''}">
+                  <div class="fc-face bg-gradient-to-br from-[#0f3d5e] to-emerald-600 text-white shadow-lg">
+                    <div class="text-xs uppercase opacity-80">Mặt trước • Nhấn để lật</div>
+                    <div class="text-center py-6">
+                      <div class="text-2xl sm:text-3xl font-extrabold">${c.term}</div>
+                      <div class="text-sm opacity-90 mt-2 italic">${c.hint || ''}</div>
+                    </div>
+                    <div class="text-xs opacity-75 text-center">Click để xem định nghĩa</div>
+                  </div>
+                  <div class="fc-face fc-back content-body bg-white dark:bg-slate-900 border-2 border-emerald-500 shadow-lg">
+                    <div class="text-xs font-bold text-emerald-700 dark:text-emerald-300">Mặt sau</div>
+                    <div class="space-y-2 py-2">
+                      <div class="text-sm sm:text-base font-medium">${c.def}</div>
+                      <div class="text-xs bg-slate-100 dark:bg-slate-800 rounded-xl p-2.5"><b>Ví dụ:</b> ${c.example || ''}</div>
+                    </div>
+                    <div class="text-xs bg-amber-50 dark:bg-amber-950/50 text-amber-900 dark:text-amber-200 rounded-lg px-3 py-2">${c.tip || ''}</div>
+                  </div>
+                </div>
+              </div>
+              <div class="flex items-center justify-between gap-2">
+                <button id="fc-prev" type="button" class="px-4 py-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 text-xs font-bold">← Trước</button>
+                <div class="flex gap-2">
+                  <button id="fc-review" type="button" class="px-3 py-2 rounded-xl bg-amber-100 text-amber-900 text-xs font-bold">↻ Cần ôn</button>
+                  <button id="fc-known" type="button" class="px-3 py-2 rounded-xl bg-emerald-600 text-white text-xs font-bold">✓ Đã thuộc</button>
+                </div>
+                <button id="fc-next" type="button" class="px-4 py-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 text-xs font-bold">Tiếp →</button>
+              </div>
+            </div>`;
+          }
+        } else if (state.subTab === 'mindmap') {
+          body = `<div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            ${(data.mindmap || []).map((m) => `<div class="content-body bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-4 space-y-3">
+              <span class="inline-block text-xs font-bold px-2.5 py-1 rounded-lg ${m.badgeClass || 'bg-emerald-600 text-white'}">${m.title}</span>
+              <p class="text-xs text-slate-500">${m.subtitle || ''}</p>
+              ${(m.branches || []).map((b) => `<div class="border-l-2 border-emerald-500/50 pl-3">
+                <div class="font-bold text-sm mb-1">${b.title}</div>
+                <ul class="text-xs sm:text-sm space-y-1">${b.leaves.map((l) => `<li>${l}</li>`).join('')}</ul>
+              </div>`).join('')}
+            </div>`).join('')}
+          </div>`;
+        } else if (state.subTab === 'summary') {
+          body = `<div class="space-y-4">
+            ${(data.summary || []).map((box) => `<div class="content-body bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-4">
+              <h3 class="font-extrabold text-base text-[#0f3d5e] dark:text-teal-300 mb-2">${box.title}</h3>
+              <div class="text-sm">${box.body}</div>
+            </div>`).join('')}
+          </div>`;
+        } else if (state.subTab === 'notes') {
+          const noteVal = state.notes[state.subjectId] || '';
+          body = `<div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-4 space-y-3">
+            <h3 class="font-extrabold text-base">Ghi chú cá nhân – ${subj.name}</h3>
+            <textarea id="note-textarea" rows="10" placeholder="Ghi công thức, sơ đồ, câu hay sai..." class="w-full rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 p-3 text-sm focus:outline-none focus:ring-2 focus:ring-teal-500">${noteVal}</textarea>
+            <button id="btn-save-note" type="button" class="px-4 py-2 rounded-xl bg-teal-600 text-white text-xs font-bold">Lưu ghi chú</button>
+          </div>`;
+        }
+
+        document.getElementById('main-content').innerHTML = tabBar + body;
+      };
+
+      const render = () => {
+        renderSubjectNav();
+        if (state.view === 'home') renderHome();
+        else renderSubject();
+      };
+
+      document.addEventListener('click', (e) => {
+        const subjBtn = e.target.closest('[data-subject]');
+        if (subjBtn) {
+          state.view = 'subject';
+          state.subjectId = subjBtn.dataset.subject;
+          state.examIdx = 0;
+          fcIndex = 0;
+          fcFlipped = false;
+          saveState();
+          document.getElementById('mobile-drawer')?.classList.add('hidden');
+          render();
+          return;
+        }
+        const navBtn = e.target.closest('[data-nav], [data-bottom]');
+        if (navBtn) {
+          const target = navBtn.dataset.nav || navBtn.dataset.bottom;
+          if (target === 'home') state.view = 'home';
+          else { state.view = 'subject'; state.subTab = target; }
+          saveState();
+          document.getElementById('mobile-drawer')?.classList.add('hidden');
+          render();
+          return;
+        }
+        const subTabBtn = e.target.closest('[data-subtab]');
+        if (subTabBtn) {
+          state.subTab = subTabBtn.dataset.subtab;
+          saveState();
+          render();
+          return;
+        }
+        const examBtn = e.target.closest('[data-exam]');
+        if (examBtn) {
+          state.examIdx = Number(examBtn.dataset.exam);
+          saveState();
+          render();
+          return;
+        }
+        const mcqBtn = e.target.closest('[data-mcq]');
+        if (mcqBtn) {
+          state.answers[mcqBtn.dataset.mcq] = Number(mcqBtn.dataset.opt);
+          saveState();
+          render();
+          return;
+        }
+        const tfBtn = e.target.closest('[data-tf]');
+        if (tfBtn) {
+          const qid = tfBtn.dataset.tf;
+          state.answers[qid] = { ...(state.answers[qid] || {}), [tfBtn.dataset.label]: tfBtn.dataset.val === 'true' };
+          saveState();
+          render();
+          return;
+        }
+        if (e.target.closest('#fc-scene')) {
+          fcFlipped = !fcFlipped;
+          render();
+          return;
+        }
+        if (e.target.id === 'fc-next') {
+          const cards = getSubjectData(state.subjectId)?.flashcards || [];
+          fcIndex = (fcIndex + 1) % Math.max(1, cards.length);
+          fcFlipped = false;
+          render();
+          return;
+        }
+        if (e.target.id === 'fc-prev') {
+          const cards = getSubjectData(state.subjectId)?.flashcards || [];
+          fcIndex = (fcIndex - 1 + Math.max(1, cards.length)) % Math.max(1, cards.length);
+          fcFlipped = false;
+          render();
+          return;
+        }
+        if (e.target.id === 'fc-known' || e.target.id === 'fc-review') {
+          const cards = getSubjectData(state.subjectId)?.flashcards || [];
+          if (cards[fcIndex]) {
+            state.fcStatus[cards[fcIndex].id] = e.target.id === 'fc-known' ? 'known' : 'review';
+            saveState();
+            toast(e.target.id === 'fc-known' ? 'Đã đánh dấu thuộc' : 'Đã đưa vào danh sách ôn lại');
+            render();
+          }
+          return;
+        }
+        if (e.target.id === 'btn-reset-answers') {
+          state.answers = {};
+          saveState();
+          render();
+          toast('Đã làm lại đề');
+          return;
+        }
+        if (e.target.id === 'btn-save-note') {
+          state.notes[state.subjectId] = document.getElementById('note-textarea')?.value || '';
+          saveState();
+          toast('Đã lưu ghi chú');
+          return;
+        }
+        if (e.target.id === 'btn-mobile-menu') document.getElementById('mobile-drawer')?.classList.remove('hidden');
+        if (e.target.id === 'btn-close-drawer' || e.target.id === 'mobile-drawer-backdrop') document.getElementById('mobile-drawer')?.classList.add('hidden');
+        if (e.target.id === 'btn-theme-desktop' || e.target.id === 'btn-theme-mobile') {
+          state.theme = state.theme === 'dark' ? 'light' : 'dark';
+          applyTheme();
+          saveState();
+        }
+        if (e.target.id === 'btn-export-data' || e.target.id === 'btn-export-mobile') {
+          const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement('a');
+          a.href = url;
+          a.download = 'studyhub-backup.json';
+          a.click();
+          URL.revokeObjectURL(url);
+          toast('Đã tải file sao lưu');
+        }
+        if (e.target.id === 'btn-timer-toggle') {
+          if (timerId) {
+            clearInterval(timerId);
+            timerId = null;
+            e.target.textContent = 'Bật';
+          } else {
+            e.target.textContent = 'Tạm dừng';
+            timerId = setInterval(() => {
+              timerSec = Math.max(0, timerSec - 1);
+              const m = String(Math.floor(timerSec / 60)).padStart(2, '0');
+              const s = String(timerSec % 60).padStart(2, '0');
+              const disp = document.getElementById('timer-display');
+              if (disp) disp.textContent = `${m}:${s}`;
+            }, 1000);
+          }
+        }
+      });
+
+      document.addEventListener('change', (e) => {
+        if (e.target.id === 'toggle-instant') {
+          state.instant = e.target.checked;
+          saveState();
+          render();
+        }
+        if (e.target.dataset.essay) {
+          state.answers[e.target.dataset.essay + '_checked'] = e.target.checked;
+          saveState();
+          render();
+        }
+      });
+
+      applyTheme();
+      render();
+    })();
+  </script>
+</body>
+</html>
